@@ -12,9 +12,9 @@ const KATEGORIER = [
   ]},
   { navn: "2010'erne", sange: [
     "We Found Love - Rihanna",
-    "I Mine Øjne - Rasmus Seebach",
+    "I Mine Øjne - Rasmus Seebach @ 1:57",
     "Shallow - Lady Gaga",
-    "Alright - Kendrick Lamar",
+    "Alright - Kendrick Lamar @ 1:27",
     "Mest Ondt - Burhan G",
   ]},
   { navn: "2000'erne", sange: [
@@ -46,3 +46,6 @@ const KATEGORIER = [
     "De smukke unge mennesker - Kim Larsen",
   ]},
 ];
+
+// Sang over kåringen (podiet). " @ 0:50" = start inde i sangen.
+const FINALE_SANG = "We Are The Champions - Queen";

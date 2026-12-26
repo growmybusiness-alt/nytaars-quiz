@@ -130,7 +130,70 @@
   @keyframes ovUp { from { transform:translateY(40px); opacity:0; } to { transform:none; opacity:1; } }
   @keyframes ovPulse { from { transform:scale(.9); opacity:.7; } to { transform:scale(1.1); opacity:1; } }
   @keyframes pop { from { transform:scale(.4) rotate(-8deg); opacity:0; } to { transform:none; opacity:1; } }
-  #confetti { position:fixed; inset:0; pointer-events:none; z-index:50; }
+  #confetti { position:fixed; inset:0; pointer-events:none; z-index:80; }
+  /* ---------- Finale: podium, optælling, raketter ---------- */
+  #finale { position:fixed; inset:0; z-index:60; overflow:hidden; background:linear-gradient(180deg, #000106 0%, #040a3a 55%, #170f3c 100%); animation:ovIn 1s ease both; }
+  #finale.hidden { display:none; }
+  #finFx { position:absolute; inset:0; pointer-events:none; }
+  #finTitle { position:absolute; top:6vh; left:0; right:0; text-align:center; font-size:clamp(30px, 4.6vw, 66px); font-weight:900; letter-spacing:2px; color:var(--gold);
+    text-shadow:3px 3px 0 #000a, 0 0 40px rgba(255,210,94,.5); padding:0 4vw; }
+  #finTitle.pop { animation:pop .7s cubic-bezier(.2,1.4,.4,1) both; }
+  #finBig { position:absolute; top:12vh; left:0; right:0; text-align:center; font-size:30vh; font-weight:900; color:#fff; text-shadow:0 0 60px rgba(255,210,94,.9), 6px 6px 0 #000a; pointer-events:none; }
+  #finBig.go { animation:countPop .9s ease-out both; }
+  @keyframes countPop { 0% { transform:scale(.2); opacity:0; } 25% { transform:scale(1.15); opacity:1; } 70% { transform:scale(1); opacity:1; } 100% { transform:scale(1.6); opacity:0; } }
+  .finGround { position:absolute; left:0; right:0; bottom:0; height:9vh; background:linear-gradient(180deg, #1d2266, #080a2a); border-top:2px solid rgba(255,210,94,.35); }
+  #podium { position:absolute; bottom:9vh; left:50%; transform:translateX(-50%); display:flex; align-items:flex-end; gap:clamp(10px, 1.6vw, 26px); }
+  .col { width:clamp(150px, 15vw, 250px); display:flex; flex-direction:column; align-items:center; position:relative; transform:translateY(120vh); }
+  .col.up { transition:transform 1.2s cubic-bezier(.2,1.25,.4,1); transform:none; }
+  .col.shake { animation:shake .08s linear infinite; }
+  .col.fly { transition:transform 5s cubic-bezier(.5,0,.8,.45); transform:translateY(-160vh); animation:none; }
+  @keyframes shake { 0% { transform:translate(-3px, 1px) rotate(-.6deg); } 50% { transform:translate(3px, -1px) rotate(.6deg); } 100% { transform:translate(-2px, 0); } }
+  .figs { display:flex; gap:0; height:clamp(80px, 12vh, 130px); align-items:flex-end; opacity:0; }
+  .col.up .figs, .loser.in .figs { animation:ovUp .6s ease .5s both; }
+  .fig { height:100%; overflow:visible; }
+  .pName { font-weight:900; font-size:clamp(18px, 2vw, 30px); color:#fff; margin-top:4px; text-align:center; text-shadow:2px 2px 0 #000a; }
+  .pScore { font-weight:900; font-size:clamp(28px, 3.2vw, 50px); color:var(--gold); text-shadow:2px 2px 0 #000a; margin-bottom:6px; }
+  .block { width:100%; border-radius:12px 12px 0 0; display:flex; justify-content:center; padding-top:10px; font-weight:900; font-size:clamp(44px, 6vw, 96px); position:relative;
+    border:3px solid rgba(255,255,255,.55); border-bottom:none; box-shadow:inset 0 -24px 34px rgba(0,0,0,.35), 0 0 50px rgba(255,210,94,.25); }
+  .p1 .block { height:30vh; background:linear-gradient(180deg, #fff1a8, #ffcf40 45%, #c98a00); color:#6b4500; box-shadow:inset 0 -24px 34px rgba(0,0,0,.25), 0 0 80px rgba(255,210,94,.7); }
+  .p2 .block { height:21vh; background:linear-gradient(180deg, #ffffff, #c9d3e6 45%, #8a96ad); color:#47526a; }
+  .p3 .block { height:15vh; background:linear-gradient(180deg, #ffd2a8, #d98b4a 45%, #8f5122); color:#5a2f0f; }
+  .flame { position:absolute; top:100%; left:18%; width:64%; height:0; border-radius:0 0 50% 50%; filter:blur(2px); opacity:0;
+    background:radial-gradient(ellipse at 50% 0%, #fff 0%, #ffe066 22%, #ff8a00 50%, rgba(255,40,0,0) 74%); }
+  .col.shake .flame { height:7vh; opacity:1; animation:flick .07s infinite alternate; }
+  .col.fly .flame { height:22vh; opacity:1; animation:flick .06s infinite alternate; }
+  @keyframes flick { from { transform:scaleY(.85) scaleX(1.05); } to { transform:scaleY(1.1) scaleX(.95); } }
+  #finLosers { position:absolute; bottom:9vh; left:3vw; display:flex; gap:clamp(14px, 2vw, 34px); align-items:flex-end; }
+  .loser { display:flex; flex-direction:column; align-items:center; opacity:0; position:relative; }
+  .loser.in { transition:opacity 1s; opacity:1; }
+  .loser .pName { font-size:clamp(14px, 1.4vw, 20px); } .loser .pScore { font-size:clamp(18px, 2vw, 28px); }
+  .loser .figs { height:clamp(60px, 9vh, 95px); }
+  .cloud { position:absolute; top:-6vh; font-size:clamp(34px, 4vw, 56px); animation:cloud 3s ease-in-out infinite alternate; }
+  @keyframes cloud { from { transform:translateX(-8px); } to { transform:translateX(8px); } }
+  #finWinner { position:absolute; top:20vh; left:0; right:0; text-align:center; pointer-events:none; }
+  #finWinner .wn { font-size:clamp(46px, 8vw, 120px); font-weight:900; color:var(--gold); text-shadow:4px 4px 0 #000a, 0 0 60px rgba(255,210,94,.7); animation:pop .9s cubic-bezier(.2,1.4,.4,1) both; }
+  #finWinner small { display:block; font-size:clamp(22px, 3vw, 44px); color:#fff; letter-spacing:8px; text-transform:uppercase; font-weight:800; animation:ovUp .8s ease .2s both; }
+  #finWinner .ws { font-size:clamp(24px, 3vw, 42px); color:#fff; font-weight:800; animation:ovUp .8s ease .6s both; }
+  #finClose { position:absolute; right:24px; bottom:calc(9vh + 18px); z-index:2; }
+  /* figurer */
+  .fig .bd { transform-box:fill-box; transform-origin:50% 100%; }
+  .fig.happy .bd { animation:jump .45s ease-in-out infinite alternate; }
+  .fig.glad .bd { animation:bounce .8s ease-in-out infinite alternate; }
+  .fig.meh .bd { animation:sway 2.2s ease-in-out infinite alternate; }
+  .fig.sad .bd { animation:slump 2.6s ease-in-out infinite alternate; }
+  .fig .armL, .fig .armR { transform-box:fill-box; }
+  .fig.happy .armL { transform-origin:100% 100%; animation:waveL .35s ease-in-out infinite alternate; }
+  .fig.happy .armR { transform-origin:0% 100%; animation:waveR .35s ease-in-out infinite alternate; }
+  .fig.glad .armR { transform-origin:0% 100%; animation:waveR .5s ease-in-out infinite alternate; }
+  .fig .tear { animation:tear 1.7s ease-in infinite; }
+  @keyframes jump { from { transform:translateY(0); } to { transform:translateY(-14px); } }
+  @keyframes bounce { from { transform:translateY(0); } to { transform:translateY(-5px); } }
+  @keyframes sway { from { transform:rotate(-3deg); } to { transform:rotate(3deg); } }
+  @keyframes slump { from { transform:translateY(2px) rotate(-3deg); } to { transform:translateY(4px) rotate(2deg); } }
+  @keyframes waveL { from { transform:rotate(12deg); } to { transform:rotate(-18deg); } }
+  @keyframes waveR { from { transform:rotate(-12deg); } to { transform:rotate(18deg); } }
+  @keyframes tear { 0% { transform:translateY(0); opacity:0; } 20% { opacity:1; } 100% { transform:translateY(16px); opacity:0; } }
+
   .keys { color:var(--dim); font-size:13px; margin-top:auto; padding-top:16px; text-align:center; opacity:.7; }
   #warnList { color:#ffb4b4; font-size:15px; margin-top:10px; }
 </style>
@@ -138,7 +201,7 @@
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>Nytårs-musikquiz<small>✦ 2026 → 2027 ✦</small></h1>
+    <h1>Nytårs-musikquiz</h1>
     <div style="display:flex; gap:8px">
       <button class="ghost small" id="fsBtn">Fuld skærm</button>
       <button class="ghost small hidden" id="resetBtn">Nyt spil</button>
@@ -197,11 +260,13 @@
   <section id="scoresWrap" class="hidden">
     <div class="scores" id="scores"></div>
   </section>
-  <div class="keys" id="keys">Taster: Mellemrum = afspil · N = næste klip · L = livlinje · V = vis svar · → = tilbage til pladen</div>
+  <div class="keys" id="keys">Taster: Mellemrum = afspil · N = næste klip · L = livlinje · V = vis svar · → = tilbage til pladen · F = kåring</div>
 </div>
 
 <canvas id="fx"></canvas>
 <canvas id="confetti"></canvas>
+<div id="finale" class="hidden"><canvas id="finFx"></canvas><div class="finGround"></div><div id="finLosers"></div><div id="podium"></div>
+  <div id="finTitle"></div><div id="finBig"></div><div id="finWinner"></div><button class="ghost hidden" id="finClose">Luk</button></div>
 <div id="artistOv" class="hidden"><div class="ovGlow"></div><div class="ovImg"></div><div class="ovLbl">Livlinje</div><div class="ovName"></div></div>
 <script src="sange.js"></script>
 <script>
@@ -536,7 +601,8 @@ function toggleAward(i){
   save(); drawAwards(); drawScores();
 }
 let roundEndedAt = 0;
-function back(){ if(performance.now() - roundEndedAt < 800) return; if(Q && Q.phase === "done" && !Q.turnDone){ Q.turnDone = true; G.turn = (G.turn + 1) % G.teams.length; save(); } goBoard(); }
+function back(){ if(performance.now() - roundEndedAt < 800) return; if(Q && Q.phase === "done" && !Q.turnDone){ Q.turnDone = true; G.turn = (G.turn + 1) % G.teams.length; save(); } goBoard();
+  if(G.used.length >= KATEGORIER.length * VALUES.length) setTimeout(showFinale, 700); }
 
 // ---------- Fejring ----------
 function confetti(){
@@ -601,6 +667,7 @@ async function start(){
         if(!s) warn.push(`${KATEGORIER[c].navn} ${VALUES[r]}: "${str || "mangler"}" blev ikke fundet`);
       }
     }
+    if(typeof FINALE_SANG === "string") FINALE_SONG = await resolveSong(FINALE_SANG).catch(() => null);
     $("warnList").innerHTML = warn.map(esc).join("<br>");
   } catch(e){ $("loadTxt").textContent = "Fejl: " + e.message; return; }
   show("loading", false);
@@ -638,9 +705,161 @@ $("backBtn").onclick = back;
 $("resetBtn").onclick = () => { if(!$("resetBtn").dataset.sure){ $("resetBtn").dataset.sure = 1; $("resetBtn").textContent = "Sikker? Tryk igen"; setTimeout(() => { delete $("resetBtn").dataset.sure; $("resetBtn").textContent = "Nyt spil"; }, 3000); return; }
   localStorage.removeItem("nq_game"); location.reload(); };
 $("fsBtn").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+
+// ---------- Finale: podium med optælling, glade/sure figurer, raketter og fyrværkeri ----------
+let FINALE_SONG = null;
+// Trommehvirvel med bækkenslag – laves i browseren (Web Audio), ingen lydfil
+let AC = null;
+function drumRoll(ms){
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume();
+    const t0 = AC.currentTime + .05, end = t0 + ms / 1000, ac = AC;
+    const noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = noise.getChannelData(0);
+    for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const master = ac.createGain(); master.gain.value = .9; master.connect(ac.destination);
+    const hit = (t, vol) => {
+      const src = ac.createBufferSource(); src.buffer = noise;
+      const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1600 + Math.random() * 500; bp.Q.value = .7;
+      const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .003); g.gain.exponentialRampToValueAtTime(.001, t + .09);
+      src.connect(bp).connect(g).connect(master); src.start(t, Math.random() * .5, .12);
+      const o = ac.createOscillator(); o.frequency.value = 190; const og = ac.createGain();
+      og.gain.setValueAtTime(vol * .35, t); og.gain.exponentialRampToValueAtTime(.001, t + .06); o.connect(og).connect(master); o.start(t); o.stop(t + .07);
+    };
+    for(let t = t0, k = 0; t < end; k++){ const p = (t - t0) / (end - t0); hit(t, .12 + p * .55); t += .075 - p * .04 + (k % 2 ? .004 : -.004); }
+    // bækkenslag + bum
+    const cs = ac.createBufferSource(); cs.buffer = noise; cs.loop = true;
+    const hp = ac.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 4500;
+    const cg = ac.createGain(); cg.gain.setValueAtTime(0, end); cg.gain.linearRampToValueAtTime(.55, end + .005); cg.gain.exponentialRampToValueAtTime(.001, end + 2.6);
+    cs.connect(hp).connect(cg).connect(master); cs.start(end); cs.stop(end + 2.7);
+    const bo = ac.createOscillator(); bo.frequency.setValueAtTime(90, end); bo.frequency.exponentialRampToValueAtTime(40, end + .5);
+    const bg = ac.createGain(); bg.gain.setValueAtTime(.8, end); bg.gain.exponentialRampToValueAtTime(.001, end + .7); bo.connect(bg).connect(master); bo.start(end); bo.stop(end + .75);
+  } catch(e){}
+  return new Promise(r => setTimeout(r, ms));
+}
+async function finaleMusic(){
+  if(!FINALE_SONG || !deviceId) return;
+  try {
+    await player.setVolume(0);
+    await api(`/me/player/play?device_id=${deviceId}`, { method:"PUT", body:JSON.stringify({ uris:[FINALE_SONG.uri], position_ms:(FINALE_SONG.chorus || 0) * 1000 }) });
+    for(let v = 1; v <= 10; v++){ if(!finaleOn) return; await player.setVolume(v * .085); await sleep(90); }
+  } catch(e){}
+}
+async function fadeMusic(to, ms = 600){ try { const st = 8; const from = await player.getVolume(); for(let i = 1; i <= st; i++){ await player.setVolume(from + (to - from) * i / st); await sleep(ms / st); } } catch(e){} }
+const TEAM_COLS = ["#ff5a5f","#4ea8ff","#3ecf74","#b36bff","#ff9f43","#ff7ab6"];
+let finaleOn = false, finToken = 0;
+function figSVG(color, mood, delay){
+  const up = mood === "happy" || mood === "glad";
+  const ink = 'fill="none" stroke="#3a2410" stroke-width="2.2" stroke-linecap="round"';
+  const mouth = up ? `<path d="M24 23 Q30 31 36 23" ${ink}/>` : mood === "meh" ? `<path d="M25 25 L35 25" ${ink}/>` : `<path d="M24 28 Q30 21 36 28" ${ink}/>`;
+  const eyes = up ? `<path d="M22 17 q3 -4 6 0 M32 17 q3 -4 6 0" ${ink}/>` : `<circle cx="25" cy="16" r="1.9" fill="#3a2410"/><circle cx="35" cy="16" r="1.9" fill="#3a2410"/>`;
+  const arm = `stroke="${color}" stroke-width="6.5" stroke-linecap="round" fill="none"`;
+  const arms = up ? `<path class="armL" d="M21 41 L9 21" ${arm}/><path class="armR" d="M39 41 L51 21" ${arm}/>`
+                  : mood === "meh" ? `<path d="M21 41 L15 61" ${arm}/><path d="M39 41 L45 61" ${arm}/>` : `<path d="M21 42 L19 64" ${arm}/><path d="M39 42 L41 64" ${arm}/>`;
+  const hat = up ? `<path d="M19 9 L30 -10 L41 9 Z" fill="${mood === "happy" ? "#ffd25e" : "#ff7ab6"}" stroke="#fff" stroke-width="1"/><circle cx="30" cy="-10" r="3.2" fill="#fff"/>` : "";
+  const tear = mood === "sad" ? `<path class="tear" d="M23.5 20 q-2.6 4.5 0 6 q2.6 -1.5 0 -6" fill="#7ab8ff"/>` : "";
+  const brows = mood === "sad" ? `<path d="M21 11 L27 13 M39 11 L33 13" ${ink}/>` : "";
+  return `<svg class="fig ${mood}" viewBox="0 -14 60 112" style="--d:${delay}s"><g class="bd" style="animation-delay:${delay}s">
+    <path d="M26 66 L23 95 M34 66 L37 95" stroke="#141433" stroke-width="6.5" stroke-linecap="round"/>
+    <rect x="19" y="34" width="22" height="35" rx="9" fill="${color}"/>${arms}
+    <circle cx="30" cy="18" r="13" fill="#ffd9b3"/>${eyes}${brows}${mouth}${tear}${hat}</g></svg>`;
+}
+function countUp(el, to, ms){
+  return new Promise(res => { const t0 = performance.now();
+    const f = now => { const p = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(to * e).toLocaleString("da-DK"); p < 1 ? requestAnimationFrame(f) : res(); };
+    requestAnimationFrame(f); });
+}
+// fyrværkeri kun til finalen (kraftigere end baggrunden)
+let finFx = { parts:[], rockets:[], emit:[], intense:false, on:false };
+function finBurst(x, y){
+  const cols = ["#ffd25e","#ffffff","#ff7ab6","#7ab8ff","#9dff9d","#ffb35e","#ff5a5f","#b36bff"];
+  const c = cols[Math.floor(Math.random() * cols.length)], c2 = cols[Math.floor(Math.random() * cols.length)], n = 130;
+  for(let i = 0; i < n; i++){ const a = i / n * Math.PI * 2 + Math.random() * .05, sp = 2 + Math.random() * 4.2;
+    finFx.parts.push({ x, y, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp, life:1, dec:.008 + Math.random() * .006, c:i % 3 ? c : c2, s:2.4 }); }
+}
+function startFinFx(){
+  const cv = $("finFx"), cx = cv.getContext("2d");
+  cv.width = innerWidth; cv.height = innerHeight; finFx = { parts:[], rockets:[], emit:[], intense:false, on:true };
+  let next = 0;
+  const frame = t => {
+    if(!finFx.on){ cx.clearRect(0, 0, cv.width, cv.height); return; }
+    cx.globalCompositeOperation = "destination-out"; cx.fillStyle = "rgba(0,0,0,.22)"; cx.fillRect(0, 0, cv.width, cv.height);
+    cx.globalCompositeOperation = "lighter";
+    if(t > next){ next = t + (finFx.intense ? 180 + Math.random() * 380 : 900 + Math.random() * 1400);
+      finFx.rockets.push({ x:cv.width * (.06 + Math.random() * .88), y:cv.height + 10, vy:-(14 + Math.random() * 5) * Math.max(1, cv.height / 900), ty:cv.height * (.06 + Math.random() * .38) }); }
+    for(const r of finFx.rockets){ r.y += r.vy; r.vy *= .99;
+      finFx.parts.push({ x:r.x + (Math.random() - .5) * 2, y:r.y + 6, vx:(Math.random() - .5) * .4, vy:1, life:.5, dec:.03, c:"#ffe9a8", s:1.6 });
+      if(r.y <= r.ty || r.vy > -2.5){ r.done = true; finBurst(r.x, r.y); } }
+    finFx.rockets = finFx.rockets.filter(r => !r.done);
+    for(const el of finFx.emit){ const b = el.getBoundingClientRect(); if(b.bottom < -50) continue;
+      for(let k = 0; k < 6; k++) finFx.parts.push({ x:b.left + b.width * (.25 + Math.random() * .5), y:b.bottom, vx:(Math.random() - .5) * 2.4, vy:2 + Math.random() * 4,
+        life:.9, dec:.02 + Math.random() * .02, c:Math.random() < .5 ? "#ffb347" : "#ffe066", s:2.6 }); }
+    for(const p of finFx.parts){ p.x += p.vx; p.y += p.vy; p.vy += .04; p.vx *= .984; p.vy *= .984; p.life -= p.dec;
+      cx.globalAlpha = Math.max(0, p.life); cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, p.s, 0, 7); cx.fill(); }
+    finFx.parts = finFx.parts.filter(p => p.life > 0); cx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+async function showFinale(){
+  if(finaleOn) return; finaleOn = true; const tok = ++finToken;
+  stopAll(); closeArtistOv();
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const alive = () => tok === finToken && finaleOn;
+  const R = G.teams.map((t, i) => ({ i, name:teamLabel(i), score:t.score })).sort((a, b) => b.score - a.score);
+  const top = R.slice(0, 3), rest = R.slice(3), last = R.length - 1;
+  const mood = place => place === 0 ? "happy" : place === last ? "sad" : place === 1 ? "glad" : "meh";
+  const figs = (t, m) => [0, 1, 2].map(n => figSVG(TEAM_COLS[t.i % TEAM_COLS.length], m, n * .13)).join("");
+  $("podium").innerHTML = [1, 0, 2].filter(k => top[k]).map(k => `
+    <div class="col p${k + 1}" id="pcol${k}"><div class="figs">${figs(top[k], mood(k))}</div>
+      <div class="pName">${esc(top[k].name)}</div><div class="pScore" id="psc${k}">0</div>
+      <div class="block">${k + 1}</div><div class="flame"></div></div>`).join("");
+  $("finLosers").innerHTML = rest.map((t, j) => `
+    <div class="loser" id="los${j}"><div class="cloud">🌧️</div><div class="figs">${figs(t, "sad")}</div>
+      <div class="pName">${j + 4}. ${esc(t.name)}</div><div class="pScore">${t.score.toLocaleString("da-DK")}</div></div>`).join("");
+  $("finTitle").textContent = ""; $("finBig").textContent = ""; $("finWinner").innerHTML = ""; show("finClose", false);
+  show("finale"); startFinFx();
+  const title = t => { const el = $("finTitle"); el.classList.remove("pop"); void el.offsetWidth; el.textContent = t; el.classList.add("pop"); };
+  await wait(700); if(!alive()) return;
+  title("Quizzen er slut!"); const roll = drumRoll(4400); await wait(2400); if(!alive()) return;
+  title("Lad os se stillingen…"); await roll; if(!alive()) return;
+  finaleMusic();
+  for(const k of [2, 1]){ if(!top[k]) continue;
+    title(k === 2 ? "På tredjepladsen…" : "På andenpladsen…"); await wait(1300); if(!alive()) return;
+    $("pcol" + k).classList.add("up"); await wait(700);
+    await countUp($("psc" + k), top[k].score, 1800); if(!alive()) return; await wait(1100); }
+  rest.forEach((t, j) => setTimeout(() => { const el = $("los" + j); if(el) el.classList.add("in"); }, j * 300));
+  title("…og vinderen er…"); fadeMusic(.2, 500); await drumRoll(3200); if(!alive()) return;
+  fadeMusic(.85, 400);
+  $("pcol0").classList.add("up"); await wait(700);
+  await countUp($("psc0"), top[0].score, 2800); if(!alive()) return;
+  title(`🏆 ${top[0].name}! 🏆`); confetti(); finFx.intense = true;
+  for(let b = 0; b < 6; b++) setTimeout(() => finBurst(innerWidth * (.15 + Math.random() * .7), innerHeight * (.1 + Math.random() * .3)), b * 220);
+  await wait(4500); if(!alive()) return;
+  finFx.intense = false; title("Klar til opsendelse…"); await wait(1600); if(!alive()) return;
+  $("finTitle").textContent = "";
+  for(const n of ["3", "2", "1"]){ const el = $("finBig"); el.classList.remove("go"); void el.offsetWidth; el.textContent = n; el.classList.add("go"); await wait(950); if(!alive()) return; }
+  $("finBig").textContent = "";
+  const cols = [2, 1, 0].map(k => $("pcol" + k)).filter(Boolean);
+  cols.forEach(c => c.classList.add("shake")); await wait(1500); if(!alive()) return;
+  for(const c of cols){
+    c.classList.remove("shake"); void c.offsetWidth;                       // stop rystelsen først, så overgangen kan starte
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    c.classList.add("fly"); finFx.emit.push(c); await wait(700); }
+  finFx.intense = true;
+  for(let b = 0; b < 10; b++) setTimeout(() => finBurst(innerWidth * (.1 + Math.random() * .8), innerHeight * (.08 + Math.random() * .3)), 1400 + b * 260);
+  await wait(4200); if(!alive()) return;
+  $("finWinner").innerHTML = `<small>Godt nytår!</small><div class="wn">🏆 ${esc(top[0].name)}</div><div class="ws">vinder med ${top[0].score.toLocaleString("da-DK")} point</div>`;
+  confetti(); await wait(1500); finFx.emit = [];
+  show("finClose");
+}
+function closeFinale(){ finaleOn = false; finToken++; finFx.on = false; show("finale", false); fadeMusic(0, 800).then(() => { try { player.pause(); player.setVolume(.85); } catch(e){} }); }
+$("finClose").onclick = closeFinale;
 $("artistOv").onclick = closeArtistOv;
 document.addEventListener("keydown", e => {
   if(!$("artistOv").classList.contains("hidden")){ e.preventDefault(); closeArtistOv(); return; }
+  if(finaleOn){ if(e.key === "Escape") closeFinale(); return; }
+  if((e.key === "f" || e.key === "F") && e.target.tagName !== "INPUT" && !$("boardView").classList.contains("hidden")){ showFinale(); return; }
   if(e.target.tagName === "INPUT") return;
   if(!Q || $("qView").classList.contains("hidden")) return;
   if(e.key === " "){ e.preventDefault(); if(Q.phase === "guess") playFull(); }

@@ -47,5 +47,5 @@ const KATEGORIER = [
   ]},
 ];
 
-// Sang over kåringen (podiet). " @ 0:50" = start inde i sangen.
-const FINALE_SANG = "We Are The Champions - Queen";
+// Sang over kåringen (podiet). " @ 0:20" = start 20 sek inde, så omkvædet (0:34) rammer, når vinderen stiger op på podiet.
+const FINALE_SANG = "We Are The Champions - Queen @ 0:20";

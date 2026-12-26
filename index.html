@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nytårs-musikquiz</title>
+<style>
+  :root { --blue:#0a18e0; --blue-d:#040b8f; --gold:#ffd25e; --gold2:#f5b82e; --bg:#03051f; --txt:#f6f4ff; --dim:#a9aee0; --ok:#3ecf74; --bad:#ff5a5f; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; }
+  body { background:var(--bg); color:var(--txt); font:18px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; overflow-x:hidden; }
+  /* Nattehimmel med stjerner der blinker */
+  body::before, body::after { content:""; position:fixed; inset:0; pointer-events:none; z-index:0; }
+  body::before { background:
+      radial-gradient(ellipse at 50% -10%, rgba(40,60,255,.45) 0%, rgba(3,5,31,0) 55%),
+      radial-gradient(ellipse at 50% 120%, rgba(255,190,60,.18) 0%, rgba(3,5,31,0) 50%); }
+  body::after { background-image:
+      radial-gradient(1.5px 1.5px at 10% 20%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 30% 70%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 55% 15%, #ffe9a8 50%, transparent 51%), radial-gradient(1px 1px at 75% 45%, #fff 50%, transparent 51%),
+      radial-gradient(2px 2px at 90% 10%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 20% 90%, #ffe9a8 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 65% 85%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 45% 40%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 85% 75%, #ffe9a8 50%, transparent 51%), radial-gradient(1.5px 1.5px at 5% 55%, #fff 50%, transparent 51%);
+    background-size:420px 420px; animation:twinkle 4s ease-in-out infinite alternate; opacity:.7; }
+  @keyframes twinkle { from { opacity:.35; } to { opacity:.85; } }
+  #fx { position:fixed; inset:0; pointer-events:none; z-index:1; }
+  .wrap { position:relative; z-index:2; max-width:1400px; margin:0 auto; padding:22px 24px; min-height:100%; display:flex; flex-direction:column; }
+  .top { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; gap:12px; }
+  h1 { margin:0; font-size:clamp(26px, 3vw, 42px); font-weight:900; letter-spacing:3px; text-transform:uppercase;
+       background:linear-gradient(180deg, #fff6d6 0%, var(--gold) 45%, var(--gold2) 60%, #fff1c2 100%); -webkit-background-clip:text; background-clip:text; color:transparent;
+       filter:drop-shadow(0 2px 0 #7a5200) drop-shadow(0 0 18px rgba(255,200,80,.35)); }
+  h1 small { display:block; font-size:.42em; letter-spacing:6px; }
+  button { font:inherit; padding:12px 20px; border-radius:10px; border:0; background:linear-gradient(180deg, #ffe08a, var(--gold2)); color:#2a1a00; font-weight:800; cursor:pointer; box-shadow:0 3px 0 #9a6a00; }
+  button:active { transform:translateY(2px); box-shadow:0 1px 0 #9a6a00; }
+  button.ghost { background:rgba(255,255,255,.04); color:var(--txt); border:1px solid rgba(255,210,94,.35); font-weight:600; box-shadow:none; }
+  button.small { padding:6px 12px; font-size:15px; }
+  button:disabled { opacity:.35; cursor:default; }
+  input { font:inherit; padding:10px 14px; border-radius:10px; border:1px solid rgba(255,210,94,.4); background:rgba(4,11,143,.5); color:var(--txt); }
+  .hidden { display:none !important; }
+  .card { background:rgba(4,11,120,.55); border:1px solid rgba(255,210,94,.35); border-radius:16px; padding:24px; backdrop-filter:blur(4px); }
+
+  /* Spilleplade */
+  .board { display:grid; grid-template-columns:repeat(var(--cols, 5), 1fr); gap:10px; flex:1; padding:12px; border-radius:16px;
+           background:linear-gradient(#000a,#000a) padding-box, linear-gradient(135deg, #fff1c2, var(--gold2), #8a5a00, var(--gold), #fff1c2) border-box; border:3px solid transparent;
+           box-shadow:0 0 40px rgba(255,200,80,.18); }
+  .cat { background:linear-gradient(180deg, #1626ff, var(--blue-d)); border-radius:6px; border-bottom:3px solid var(--gold2); display:flex; align-items:center; justify-content:center; text-align:center; padding:14px 8px;
+         font-weight:900; text-transform:uppercase; letter-spacing:1.5px; font-size:clamp(14px, 1.6vw, 24px); text-shadow:2px 2px 0 #000c; min-height:80px; }
+  .tile { background:radial-gradient(ellipse at 50% 30%, #1d2dff 0%, var(--blue) 45%, var(--blue-d) 100%); border:0; border-radius:6px;
+          color:var(--gold); font-size:clamp(30px, 4.2vw, 64px); font-weight:900; text-shadow:3px 3px 0 #000b, 0 0 18px rgba(255,210,94,.35);
+          box-shadow:inset 0 0 0 1px rgba(255,210,94,.25), inset 0 -6px 0 rgba(0,0,0,.35); min-height:90px; padding:0; position:relative; overflow:hidden; transition:transform .15s, filter .15s; }
+  .tile::after { content:""; position:absolute; inset:-50%; background:linear-gradient(115deg, transparent 40%, rgba(255,255,255,.18) 50%, transparent 60%); transform:translateX(-60%); transition:transform .6s; }
+  .tile:hover:not(:disabled) { filter:brightness(1.2); transform:scale(1.03); z-index:2; }
+  .tile:hover:not(:disabled)::after { transform:translateX(60%); }
+  .tile:disabled { background:rgba(4,8,60,.75); color:transparent; text-shadow:none; box-shadow:inset 0 0 0 1px rgba(255,255,255,.04); opacity:1; }
+  .tile:disabled::before { content:"✦"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:rgba(255,210,94,.18); font-size:28px; }
+  .tile .warn { position:absolute; top:6px; right:8px; font-size:14px; color:#ffb4b4; text-shadow:none; }
+
+  /* Pointtavle */
+  .scores { display:grid; grid-template-columns:repeat(var(--n, 3), 1fr); gap:14px; margin-top:18px; }
+  .team { background:rgba(4,11,120,.6); border:2px solid rgba(255,210,94,.2); border-radius:14px; padding:12px 16px; text-align:center; transition:.25s; }
+  .team.turn { border:3px solid var(--gold); box-shadow:0 0 0 2px rgba(255,210,94,.25), 0 0 22px rgba(255,210,94,.45); transform:translateY(-4px); }
+  .awardBtn { background:rgba(255,255,255,.06); color:var(--txt); border:2px solid rgba(255,210,94,.4); box-shadow:none; min-width:180px; }
+  .awardBtn b { display:block; color:var(--gold); font-size:24px; }
+  .awardBtn small { display:block; font-size:12px; opacity:.7; font-weight:600; }
+  .awardBtn.on { background:linear-gradient(180deg, #6ff0a0, var(--ok)); color:#04220f; border-color:var(--ok); }
+  .awardBtn.on b { color:#04220f; }
+  .stealBtn { background:rgba(255,255,255,.05); color:var(--txt); border:1px dashed rgba(255,210,94,.5); box-shadow:none; font-size:15px; padding:8px 14px; }
+  .stealBtn.on { background:linear-gradient(180deg, #ffe08a, var(--gold)); color:#241a00; border:1px solid var(--gold); }
+  .stealBtn { display:inline-flex; align-items:center; gap:14px; }
+  .stealBtn .tok { font-size:22px; margin-right:12px; }
+  .stealBtn.on .tok i { background:#241a00; color:var(--gold); }
+  .team .toks { display:flex; gap:18px; justify-content:center; margin:4px 0 6px; }
+  .tok { position:relative; font-size:26px; line-height:1; }
+  .tok i { position:absolute; top:-6px; right:-12px; min-width:18px; height:18px; padding:0 4px; border-radius:9px; background:var(--gold); color:#241a00; font:800 12px/18px system-ui, sans-serif; font-style:normal; text-align:center; }
+  .tok.out { opacity:.3; filter:grayscale(1); }
+  select { font:inherit; padding:4px 8px; border-radius:8px; border:1px solid rgba(255,210,94,.4); background:rgba(4,11,143,.6); color:var(--txt); }
+  .teamRow { display:flex; gap:8px; } .teamRow input { flex:1; }
+  .team .nm { font-weight:800; font-size:20px; }
+  .team .pt { font-size:clamp(30px, 3.6vw, 52px); font-weight:900; color:var(--gold); text-shadow:2px 2px 0 #000a; }
+  .team .adj { display:flex; gap:6px; justify-content:center; margin-top:4px; opacity:.5; }
+  .team .adj:hover { opacity:1; }
+  .team .adj button { padding:2px 10px; font-size:13px; }
+  .turnlbl { color:var(--gold); font-weight:700; font-size:20px; }
+
+  /* Spørgsmål */
+  .q { flex:1; display:flex; flex-direction:column; align-items:center; text-align:center; gap:14px; padding:24px; border-radius:18px;
+       background:radial-gradient(ellipse at 50% 0%, rgba(29,45,255,.55), rgba(4,11,143,.55) 60%, rgba(3,5,31,.4)); border:2px solid rgba(255,210,94,.35); }
+  .q .head { font-size:24px; color:#fff; text-transform:uppercase; letter-spacing:4px; font-weight:800; }
+  .q .val { font-size:80px; font-weight:900; color:var(--gold); text-shadow:4px 4px 0 #000b, 0 0 30px rgba(255,210,94,.4); line-height:1; }
+  .stages { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+  .stages div { border:2px solid rgba(255,210,94,.25); background:rgba(3,5,31,.35); border-radius:12px; padding:10px 18px; min-width:150px; opacity:.5; }
+  .stages div b { display:block; font-size:24px; }
+  .stages div.cur { opacity:1; border-color:var(--gold); box-shadow:0 0 18px rgba(255,210,94,.35); }
+  .stages div.used { opacity:.25; text-decoration:line-through; }
+  #playBtn { width:120px; height:120px; border-radius:50%; font-size:46px; padding:0; box-shadow:0 5px 0 #9a6a00, 0 0 40px rgba(255,210,94,.45); }
+  .timeline { position:relative; width:min(760px, 90%); height:18px; background:rgba(3,5,31,.6); border:1px solid rgba(255,210,94,.25); border-radius:9px; overflow:hidden; }
+  .timeline .unl { position:absolute; inset:0 auto 0 0; background:rgba(60,80,255,.6); transition:width .3s; }
+  .timeline .fill { position:absolute; inset:0 auto 0 0; width:0; background:linear-gradient(90deg, var(--gold2), #fff1c2); }
+  .timeline .div { position:absolute; top:0; bottom:0; width:3px; background:var(--bg); }
+  #status { min-height:26px; color:var(--dim); }
+  .actions { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+  .actions button { font-size:20px; padding:14px 26px; }
+  button.okb { background:linear-gradient(180deg, #6ff0a0, var(--ok)); color:#04220f; box-shadow:0 3px 0 #1d7a42; }
+  button.badb { background:linear-gradient(180deg, #ff9a9d, var(--bad)); color:#2a0507; box-shadow:0 3px 0 #8f2a2e; }
+  #msg { font-size:44px; font-weight:900; min-height:50px; }
+  #msg.ok { color:var(--ok); text-shadow:0 0 24px rgba(62,207,116,.5); } #msg.bad { color:var(--bad); }
+  #cover { display:none; width:min(300px, 60vw, 34vh); aspect-ratio:1; object-fit:cover; border-radius:14px; border:3px solid var(--gold); box-shadow:0 14px 50px rgba(0,0,0,.6), 0 0 40px rgba(255,210,94,.35); }
+  #qView.done #status, #qView.done #msg, #qView.done #stages, #qView.done #hint { display:none; }
+  #hint { font-size:clamp(22px, 2.6vw, 34px); font-weight:800; color:var(--gold); text-shadow:0 0 24px rgba(255,210,94,.45); animation:pop .5s cubic-bezier(.2,1.4,.4,1) both; }
+  #hint small { display:block; font-size:14px; color:var(--dim); font-weight:600; text-shadow:none; }
+  #cover.show { display:block; animation:pop .6s cubic-bezier(.2,1.4,.4,1) both; }
+  #answer { font-size:32px; font-weight:900; }
+  #answer small { display:block; font-size:20px; color:var(--dim); font-weight:500; }
+  @keyframes pop { from { transform:scale(.4) rotate(-8deg); opacity:0; } to { transform:none; opacity:1; } }
+  #confetti { position:fixed; inset:0; pointer-events:none; z-index:50; }
+  .keys { color:var(--dim); font-size:13px; margin-top:auto; padding-top:16px; text-align:center; opacity:.7; }
+  #warnList { color:#ffb4b4; font-size:15px; margin-top:10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Nytårs-musikquiz<small>✦ 2026 → 2027 ✦</small></h1>
+    <div style="display:flex; gap:8px">
+      <button class="ghost small" id="fsBtn">Fuld skærm</button>
+      <button class="ghost small hidden" id="resetBtn">Nyt spil</button>
+    </div>
+  </div>
+
+  <!-- Login + holdnavne -->
+  <section id="setup" class="card hidden" style="max-width:620px">
+    <p style="margin-top:0">Log ind med Spotify (Premium) på den computer, der spiller musikken.</p>
+    <button id="loginBtn">Log ind med Spotify</button>
+  </section>
+
+  <section id="loading" class="card hidden" style="max-width:620px"><div id="loadTxt">Forbinder…</div></section>
+
+  <section id="teamsCard" class="card hidden" style="max-width:620px">
+    <h2 style="margin-top:0">Hold</h2>
+    <div id="teamInputs" style="display:grid; gap:10px"></div>
+    <div style="margin-top:10px; display:flex; gap:14px; align-items:center; flex-wrap:wrap"><button class="ghost small" id="addTeam">+ Tilføj hold</button>
+      </div>
+    <p style="color:var(--dim)">Holdene vælger felter på skift. Gæt efter 1 sek = 3× point, 3 sek = 2×, 10 sek = 1×. Et forkert gæt giver ingen minuspoint, men turen er brugt.<br>
+    🥷 Stjæl (3 pr. hold): når holdet med turen har gættet, kan de andre hold bruge en stjæler og gætte på noget andet – samme point. Stjæleren er brugt, uanset om de gætter rigtigt.<br>
+    🛟 Livlinje (3 pr. hold): holdet med turen kan få kunstneren at vide.</p>
+    <button id="startBtn">Start quizzen</button>
+    <div id="warnList"></div>
+  </section>
+
+  <!-- Spilleplade -->
+  <section id="boardView" class="hidden" style="flex:1; display:flex; flex-direction:column">
+    <div class="board" id="board"></div>
+  </section>
+
+  <!-- Spørgsmål -->
+  <section id="qView" class="q hidden">
+    <div class="head" id="qHead"></div>
+    <div class="val" id="qVal"></div>
+    <div class="turnlbl" id="qTurn"></div>
+    <div class="stages" id="stages"></div>
+    <button id="playBtn" title="Mellemrum">▶</button>
+    <div class="timeline" id="timeline"><div class="unl" id="tlUnl"></div><div class="fill" id="tlFill"></div></div>
+    <div id="hint" class="hidden"></div>
+    <div id="status"></div>
+    <div class="actions" id="actGuess">
+      <button class="ghost" id="nextBtn">Næste klip →</button>
+      <button id="revealBtn">Vis svar</button>
+    </div>
+    <div class="actions hidden" id="stealBox"></div>
+    <div id="msg"></div>
+    <img id="cover" alt="">
+    <div id="answer"></div>
+    <div class="hidden" id="awardBox" style="display:flex; flex-direction:column; align-items:center; gap:10px">
+      <div style="color:var(--dim)">Hvem havde ret? (tryk igen for at fortryde)</div>
+      <div class="actions" id="awards"></div>
+    </div>
+    <div class="actions"><button class="hidden" id="backBtn">Tilbage til pladen →</button></div>
+  </section>
+
+  <section id="scoresWrap" class="hidden">
+    <div class="scores" id="scores"></div>
+  </section>
+  <div class="keys" id="keys">Taster: Mellemrum = afspil · N = næste klip · L = livlinje · V = vis svar · → = tilbage til pladen</div>
+</div>
+
+<canvas id="fx"></canvas>
+<canvas id="confetti"></canvas>
+<script src="sange.js"></script>
+<script>
+const CLIENT_ID = "f1460dbd221c43a2906277d5cd2e50a0";
+const SCOPES = "streaming user-read-email user-read-private user-modify-playback-state user-read-playback-state";
+const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, "");
+const VALUES = [100, 200, 300, 400, 500];
+const STAGES = [1000, 3000, 10000];
+const MULT = [3, 2, 1];
+const LABELS = ["1 sek", "3 sek", "10 sek"];
+
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const show = (id, on = true) => $(id).classList.toggle("hidden", !on);
+
+// ---------- Spotify-login (PKCE) ----------
+function b64url(buf){ return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+async function login(){
+  const verifier = b64url(crypto.getRandomValues(new Uint8Array(64)));
+  localStorage.nq_verifier = verifier;
+  const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+  location.href = "https://accounts.spotify.com/authorize?" + new URLSearchParams({ response_type:"code", client_id:CLIENT_ID, scope:SCOPES, redirect_uri:REDIRECT, code_challenge_method:"S256", code_challenge:challenge });
+}
+async function tokenRequest(params){
+  const r = await fetch("https://accounts.spotify.com/api/token", { method:"POST", headers:{ "Content-Type":"application/x-www-form-urlencoded" }, body:new URLSearchParams(params) });
+  const j = await r.json(); if(!r.ok) throw new Error(j.error_description || j.error || "Token-fejl");
+  localStorage.nq_token = j.access_token;
+  if(j.refresh_token) localStorage.nq_refresh = j.refresh_token;
+  localStorage.nq_exp = Date.now() + (j.expires_in - 60) * 1000;
+}
+async function getToken(){
+  if(localStorage.nq_token && Date.now() < +localStorage.nq_exp) return localStorage.nq_token;
+  if(localStorage.nq_refresh){ await tokenRequest({ grant_type:"refresh_token", refresh_token:localStorage.nq_refresh, client_id:CLIENT_ID }); return localStorage.nq_token; }
+  throw new Error("Ikke logget ind");
+}
+async function api(path, opts = {}, tries = 0){
+  const t = await getToken();
+  let r;
+  try { r = await fetch("https://api.spotify.com/v1" + path, { ...opts, headers:{ Authorization:"Bearer " + t, "Content-Type":"application/json" } }); }
+  catch(e){ if(tries < 4){ await sleep(600 * (tries + 1)); return api(path, opts, tries + 1); } throw new Error("Ingen forbindelse til Spotify"); }
+  if(r.status === 429){ await sleep((+r.headers.get("Retry-After") || 2) * 1000); return api(path, opts, tries); }
+  if(r.status >= 500 && tries < 4){ await sleep(600 * (tries + 1)); return api(path, opts, tries + 1); }
+  if(r.status === 204) return null;
+  const txt = await r.text(); const j = txt ? JSON.parse(txt) : null;
+  if(!r.ok) throw new Error((j && j.error && j.error.message) || ("HTTP " + r.status));
+  return j;
+}
+
+// ---------- Find sangene på Spotify ----------
+function norm(s){ return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\(.*?\)|\[.*?\]/g," ").split(/ - /)[0].replace(/&/g,"and").replace(/[^a-z0-9]+/g,""); }
+function parseSong(str){
+  // " @ 43" / " @ 14,5" / " @ 1:02" = omkvæd (afsløring + "Omkvæd først"); " > 0,5" = spring stille start over
+  const sec = t => { const m = t.trim().replace(",", ".").split(":"); return m.length === 2 ? (+m[0]) * 60 + parseFloat(m[1]) : parseFloat(m[0]); };
+  let s = str, chorus = null, skip = 0;
+  s = s.replace(/ @ ([\d:.,]+)/, (_, t) => { chorus = sec(t); return ""; });
+  s = s.replace(/ > ([\d:.,]+)/, (_, t) => { skip = sec(t); return ""; });
+  const dash = s.lastIndexOf(" - ");
+  return dash > 0 ? { title:s.slice(0, dash).trim(), artist:s.slice(dash + 3).trim(), chorus, skip } : { title:s.trim(), artist:"", chorus, skip };
+}
+async function resolveSong(str){
+  const cache = JSON.parse(localStorage.nq_songs || "{}");
+  if(cache[str]) return cache[str];
+  const p = parseSong(str);
+  const tries = [
+    p.artist ? `track:"${p.title}" artist:"${p.artist}"` : `track:"${p.title}"`,
+    `${p.title} ${p.artist}`.trim(),
+  ];
+  for(const q of tries){
+    const r = await api(`/search?q=${encodeURIComponent(q)}&type=track&limit=5`).catch(() => null);
+    const items = (r && r.tracks && r.tracks.items) || [];
+    if(!items.length) continue;
+    const t = items.find(t => norm(t.name) === norm(p.title)) || items[0];
+    const song = { uri:t.uri, name:t.name, artists:t.artists.map(a => a.name).join(", "), dur:t.duration_ms,
+      img:(t.album.images[0] || {}).url || "", chorus:p.chorus, skip:p.skip || 0 };
+    cache[str] = song; localStorage.nq_songs = JSON.stringify(cache);
+    return song;
+  }
+  return null;
+}
+
+// ---------- Afspiller (Spotify Web Playback SDK) ----------
+let player, deviceId, lastState = null;
+const waiters = [];
+function onState(s){ lastState = s; for(const w of [...waiters]) if(w.pred(s)){ waiters.splice(waiters.indexOf(w), 1); w.res(s); } try{ navigator.mediaSession.metadata = null; }catch(e){} }
+function waitState(pred, timeout = 8000){
+  if(lastState && pred(lastState)) return Promise.resolve(lastState);
+  return new Promise((res, rej) => { const w = { pred, res }; waiters.push(w);
+    setTimeout(() => { const k = waiters.indexOf(w); if(k >= 0){ waiters.splice(k, 1); rej(new Error("timeout")); } }, timeout); });
+}
+function initPlayer(){
+  return new Promise((resolve, reject) => {
+    window.onSpotifyWebPlaybackSDKReady = () => {
+      player = new Spotify.Player({ name:"Nytårs-quiz", getOAuthToken: cb => getToken().then(cb), volume:0.85 });
+      player.addListener("ready", ({ device_id }) => { deviceId = device_id; resolve(); });
+      player.addListener("player_state_changed", s => s && onState(s));
+      for(const ev of ["initialization_error","authentication_error","account_error"])
+        player.addListener(ev, ({ message }) => reject(new Error(message + (ev === "account_error" ? " (kræver Premium)" : ""))));
+      player.connect();
+    };
+    const s = document.createElement("script"); s.src = "https://sdk.scdn.co/spotify-player.js"; document.body.appendChild(s);
+  });
+}
+async function ensurePaused(rewind){
+  for(let i = 0; i < 6; i++){
+    await player.pause(); await sleep(120);
+    const st = await player.getCurrentState();
+    if(st && st.paused){ if(rewind && st.position > 0){ await player.seek(0); await sleep(120); } return; }
+  }
+}
+async function prepareTrack(uri){
+  await player.setVolume(0);
+  await api(`/me/player/play?device_id=${deviceId}`, { method:"PUT", body:JSON.stringify({ uris:[uri], position_ms:0 }) });
+  await waitState(s => s.track_window.current_track && s.track_window.current_track.uri === uri && !s.paused).catch(() => {});
+  await sleep(400);
+  // Spotify kan "glemme" pausen første gang – bliv ved, til den reelt står stille på 0
+  for(let i = 0; i < 12; i++){
+    await ensurePaused(true); await sleep(350);
+    const st = await player.getCurrentState();
+    if(st && st.paused) break;
+  }
+  await player.setVolume(0.85);
+}
+// Vagt: i gættefasen må der aldrig spilles, medmindre et klip er i gang
+setInterval(async () => {
+  if(!player || !Q || Q.phase !== "guess" || !Q.ready || playing) return;
+  const st = await player.getCurrentState().catch(() => null);
+  if(st && !st.paused && !playing && Q && Q.phase === "guess") ensurePaused(true);
+}, 400);
+
+// ---------- Spilstatus (gemmes, så en genindlæsning ikke sletter pointene) ----------
+let G = JSON.parse(localStorage.nq_game || "null") || { teams:[{name:"Hold 1",score:0},{name:"Hold 2",score:0},{name:"Hold 3",score:0}], used:[], turn:0 };
+function save(){ localStorage.nq_game = JSON.stringify(G); }
+let SONGS = [];   // SONGS[kategori][række]
+
+function drawScores(){
+  $("scores").style.setProperty("--n", G.teams.length);
+  $("scores").innerHTML = G.teams.map((t, i) => `
+    <div class="team ${i === G.turn ? "turn" : ""}">
+      <div class="nm">${esc(t.name)}</div>
+      <div class="pt">${t.score}</div>
+      <div class="toks"><span class="tok ${stealsLeft(i) <= 0 ? "out" : ""}" title="Stjælere tilbage">🥷<i>${stealsLeft(i)}</i></span><span class="tok ${helpsLeft(i) <= 0 ? "out" : ""}" title="Livlinjer tilbage">🛟<i>${helpsLeft(i)}</i></span></div>
+      <div class="adj"><button class="ghost" data-adj="${i}:-100">−100</button><button class="ghost" data-adj="${i}:100">+100</button></div>
+    </div>`).join("");
+}
+const STEAL_MAX = 3, HELP_MAX = 3;
+function teamLabel(i){ const n = G.teams[i].name; return /^\d+$/.test(n) ? "Hold " + n : n; }
+function stealsLeft(i){ return STEAL_MAX - (G.teams[i].stolen || 0); }
+function helpsLeft(i){ return HELP_MAX - (G.teams[i].helped || 0); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c])); }
+function drawBoard(){
+  let h = KATEGORIER.map(k => `<div class="cat">${esc(k.navn)}</div>`).join("");
+  for(let r = 0; r < VALUES.length; r++) for(let c = 0; c < KATEGORIER.length; c++){
+    const id = c + "-" + r, missing = !SONGS[c] || !SONGS[c][r];
+    h += `<button class="tile" data-tile="${id}" ${G.used.includes(id) ? "disabled" : ""}>${VALUES[r]}${missing ? '<span class="warn">ikke fundet</span>' : ""}</button>`;
+  }
+  $("board").style.setProperty("--cols", KATEGORIER.length);
+  $("board").innerHTML = h;
+}
+function goBoard(){
+  stopAll();
+  show("qView", false); show("boardView"); show("resetBtn"); show("scoresWrap");
+  drawBoard(); drawScores();
+}
+
+// ---------- Et felt ----------
+let Q = null, loopToken = 0, playing = false;
+const MAXMS = STAGES[STAGES.length - 1];
+
+function drawStages(){
+  $("stages").innerHTML = STAGES.map((ms, i) =>
+    `<div class="${i < Q.stage ? "used" : i === Q.stage && Q.phase === "guess" ? "cur" : ""}"><b>${LABELS[i]}</b>${Q.value * MULT[i]} point</div>`).join("");
+  const tl = $("timeline");
+  if(!tl.querySelector(".div")) STAGES.slice(0, -1).forEach(ms => { const d = document.createElement("div"); d.className = "div"; d.style.left = (ms / MAXMS * 100) + "%"; tl.appendChild(d); });
+  $("tlUnl").style.width = (STAGES[Q.stage] / MAXMS * 100) + "%";
+  $("playBtn").textContent = playing ? "■" : "▶";
+  $("nextBtn").textContent = Q.stage < STAGES.length - 1 ? `Næste klip → ${LABELS[Q.stage + 1]}` : "Sidste klip";
+  $("nextBtn").disabled = Q.stage >= STAGES.length - 1;
+  drawSteals();
+}
+// Stjæl: andre hold kan bruge en stjæler i gætterunden og gætter på samme klip som holdet med turen
+function drawSteals(){
+  const box = $("stealBox");
+  if(!Q || Q.phase !== "guess" || !Q.ready){ show("stealBox", false); return; }
+  const hl = helpsLeft(G.turn);
+  let btns = (Q.helped || hl > 0) ? `<button class="stealBtn ${Q.helped ? "on" : ""}" data-help="1"><span class="tok">🛟<i>${hl}</i></span>${Q.helped ? "Kunstner vist ✓" : `Livlinje: ${esc(teamLabel(G.turn))} får kunstneren`}</button>` : "";
+  btns += G.teams.map((t, i) => {
+    if(i === G.turn) return "";
+    const on = Q.steals[i] != null, left = stealsLeft(i);
+    if(!on && left <= 0) return "";
+    return `<button class="stealBtn ${on ? "on" : ""}" data-steal="${i}"><span class="tok">🥷<i>${left}</i></span>${on ? `${esc(teamLabel(i))} stjæler ✓` : `${esc(teamLabel(i))} vil stjæle`}</button>`;
+  }).join("");
+  box.innerHTML = btns; show("stealBox", !!btns);
+}
+function toggleSteal(i){
+  if(!Q || Q.phase !== "guess" || !Q.ready || i === G.turn) return;
+  const t = G.teams[i];
+  if(Q.steals[i] != null){ delete Q.steals[i]; t.stolen = (t.stolen || 0) - 1; }
+  else if(stealsLeft(i) > 0){ Q.steals[i] = Q.stage; t.stolen = (t.stolen || 0) + 1; }
+  save(); drawSteals(); drawScores();
+}
+// Livlinje: holdet med turen får kunstneren at vide (tryk igen = fortryd, hvis det var en fejl)
+function toggleHelp(){
+  if(!Q || Q.phase !== "guess" || !Q.ready) return;
+  const t = G.teams[G.turn];
+  if(Q.helped){ Q.helped = false; t.helped = (t.helped || 0) - 1; show("hint", false); }
+  else if(helpsLeft(G.turn) > 0){
+    Q.helped = true; t.helped = (t.helped || 0) + 1;
+    $("hint").innerHTML = `<small>Kunstner</small>${esc(Q.song.artists)}`; show("hint");
+  }
+  save(); drawSteals(); drawScores();
+}
+function setStatus(t){ $("status").textContent = t; }
+function msg(t, cls = ""){ $("msg").textContent = t; $("msg").className = cls; }
+
+async function openTile(id){
+  if(G.used.includes(id)) return;
+  const [c, r] = id.split("-").map(Number);
+  const song = SONGS[c] && SONGS[c][r];
+  if(!song) return alertMsg("Sangen blev ikke fundet på Spotify – ret den i sange.js");
+  Q = { id, c, r, value:VALUES[r], song, stage:0, phase:"guess", winner:null, points:0, ready:false, steals:{} };
+  loopToken++; playing = false;
+  const unl = $("tlUnl"), fill = $("tlFill");          // nulstil tidslinjen øjeblikkeligt (ingen glidende animation)
+  unl.style.transition = fill.style.transition = "none";
+  unl.style.width = (STAGES[0] / MAXMS * 100) + "%"; fill.style.width = "0%";
+  void unl.offsetWidth; unl.style.transition = fill.style.transition = "";
+  show("boardView", false); show("qView"); $("qView").classList.remove("done");
+  Q.start = KATEGORIER[c].omkvaed ? chorusPos(song) : (song.skip || 0) * 1000;   // "Omkvæd først": klippene starter i omkvædet
+  $("qHead").textContent = KATEGORIER[c].navn; $("qVal").textContent = Q.value;
+  $("qTurn").textContent = "";
+  msg(""); show("hint", false); $("answer").innerHTML = ""; $("cover").classList.remove("show"); $("cover").removeAttribute("src");
+  show("actGuess"); show("awardBox", false); show("backBtn", false); show("playBtn"); show("timeline");
+  $("playBtn").disabled = true; drawStages(); setStatus("Gør klar…");
+  try { await prepareTrack(song.uri); }
+  catch(e){ if(!Q || Q.id !== id) return; Q.failed = true; $("playBtn").disabled = false; setStatus("Spotify svarede ikke – tryk ▶ for at prøve igen"); return; }
+  if(!Q || Q.id !== id) return;
+  Q.ready = true; $("playBtn").disabled = false; setStatus("Tryk ▶ (eller mellemrum) for at afspille 1 sek"); drawSteals();
+}
+function alertMsg(t){ setStatus(t); }
+
+async function playClip(ms, token, from = 0){
+  playing = true; drawStages();
+  await player.seek((Q ? Q.start : 0) + from); await player.resume();
+  await waitState(s => !s.paused, 3000).catch(() => {});
+  const t0 = performance.now(), fill = $("tlFill");
+  await new Promise(res => {
+    const tick = () => {
+      const p = Math.min(1, (performance.now() - t0) / (ms - from));
+      fill.style.width = ((from + p * (ms - from)) / MAXMS * 100) + "%";
+      if(p >= 1 || token !== loopToken) return res();
+      requestAnimationFrame(tick);
+    };
+    setTimeout(res, ms - from); requestAnimationFrame(tick);
+  });
+  fill.style.width = "0%";
+  if(token === loopToken){ await ensurePaused(true); playing = false; if(Q) drawStages(); }
+}
+async function playFull(){
+  if(Q && !Q.ready && Q.failed && Q.phase === "guess"){ Q.failed = false; const id = Q.id; G.used = G.used.filter(x => x !== id); return openTile(id); }
+  if(!Q || Q.phase === "done" || !Q.ready) return;
+  if(playing){ loopToken++; playing = false; await ensurePaused(true); drawStages(); return; }
+  const token = ++loopToken;
+  setStatus(`Afspiller ${LABELS[Q.stage]}…`);
+  await playClip(STAGES[Q.stage], token);
+  if(token === loopToken && Q.phase !== "done") setStatus("");
+}
+function stopAll(){ loopToken++; playing = false; chorusToken++; if(player) ensurePaused(false).catch(() => {}); }
+
+// Næste klip: ingen automatisk afspilning – værten trykker ▶
+function nextClip(){
+  if(!Q || !Q.ready || Q.phase !== "guess" || Q.stage >= STAGES.length - 1) return;
+  loopToken++; if(playing){ playing = false; ensurePaused(true); }
+  Q.stage++; msg(""); drawStages();
+  setStatus(`Tryk ▶ for at afspille ${LABELS[Q.stage]}`);
+}
+// Vis svar → derefter én point-knap til holdet, der havde turen
+function reveal(){
+  if(!Q || !Q.ready || Q.phase !== "guess") return;
+  Q.phase = "done"; Q.awarded = {}; loopToken++; playing = false; $("qView").classList.add("done");
+  G.used.push(Q.id); save();
+  show("actGuess", false); show("stealBox", false); show("playBtn", false); show("timeline", false); show("awardBox"); show("backBtn");
+  $("stages").innerHTML = ""; setStatus(""); msg("");
+  if(Q.song.img){ $("cover").src = Q.song.img; $("cover").classList.add("show"); }
+  $("answer").innerHTML = `${esc(Q.song.name)}<small>${esc(Q.song.artists)}</small>`;
+  Q.turnTeam = G.turn;
+  drawAwards();
+  playChorus(Q.song);
+  roundEndedAt = performance.now();
+}
+function ptsFor(i){ return Q.value * MULT[Q.stage]; }   // stjælere gætter på samme klip som holdet med turen → samme faktor
+function drawAwards(){
+  const ids = [Q.turnTeam, ...Object.keys(Q.steals).map(Number)];
+  $("awards").innerHTML = ids.map(i =>
+    `<button class="awardBtn ${Q.awarded[i] ? "on" : ""}" data-award="${i}">${esc(teamLabel(i))}<b>+${ptsFor(i)}</b>${i === Q.turnTeam ? "" : "<small>stjæler</small>"}</button>`).join("");
+}
+function toggleAward(i){
+  if(!Q || Q.phase !== "done") return;
+  const pts = ptsFor(i);
+  if(Q.awarded[i]){ G.teams[i].score -= pts; delete Q.awarded[i]; }
+  else { G.teams[i].score += pts; Q.awarded[i] = true; confetti(); }
+  save(); drawAwards(); drawScores();
+}
+let roundEndedAt = 0;
+function back(){ if(performance.now() - roundEndedAt < 800) return; if(Q && Q.phase === "done" && !Q.turnDone){ Q.turnDone = true; G.turn = (G.turn + 1) % G.teams.length; save(); } goBoard(); }
+
+// ---------- Fejring ----------
+function confetti(){
+  const cv = $("confetti"), cx = cv.getContext("2d");
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ["#ffcf40","#3ecf74","#ff5a5f","#4ea8ff","#ffffff","#b36bff","#ffd166"];
+  const DUR = 7000;
+  const mk = burst => ({ x: burst ? innerWidth/2 + (Math.random()-.5)*200 : Math.random()*innerWidth, y: burst ? innerHeight*.5 : -20 - Math.random()*innerHeight*.8,
+    vx: burst ? (Math.random()-.5)*10 : (Math.random()-.5)*1.5, vy: burst ? -Math.random()*10-4 : Math.random()*1.5+1,
+    r: Math.random()*8+6, a: Math.random()*6, va: (Math.random()-.5)*.12, sw: Math.random()*Math.PI*2, c: cols[Math.floor(Math.random()*cols.length)] });
+  const ps = [...Array.from({length:160}, () => mk(true)), ...Array.from({length:260}, () => mk(false))];
+  const t0 = performance.now();
+  const frame = now => {
+    const t = now - t0; cx.clearRect(0, 0, cv.width, cv.height);
+    const alpha = t < DUR - 1500 ? 1 : Math.max(0, (DUR - t) / 1500);
+    for(const p of ps){
+      p.vy = Math.min(p.vy + .08, 2.6); p.vx *= .985; p.sw += .05;
+      p.x += p.vx + Math.sin(p.sw) * .8; p.y += p.vy; p.a += p.va;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.scale(1, Math.abs(Math.cos(p.sw)) + .2);
+      cx.globalAlpha = alpha; cx.fillStyle = p.c; cx.fillRect(-p.r/2, -p.r/4, p.r, p.r/2); cx.restore();
+    }
+    if(t < DUR) requestAnimationFrame(frame); else cx.clearRect(0, 0, cv.width, cv.height);
+  };
+  requestAnimationFrame(frame);
+}
+// Omkvæd: " @ sek" i sange.js, ellers ca. 30 % inde i sangen
+function chorusPos(song){ return song.chorus != null ? song.chorus * 1000 : Math.round((song.dur || 150000) * 0.3); }
+let chorusToken = 0;
+async function playChorus(song){
+  const tok = ++chorusToken;
+  await ensurePaused(false);
+  if(tok !== chorusToken) return;
+  const pos = chorusPos(song);
+  await player.setVolume(0); await player.seek(pos); await player.resume();
+  for(let v = 1; v <= 10; v++){ if(tok !== chorusToken) return; await player.setVolume(v * 0.085); await sleep(80); }
+}
+
+// ---------- Opstart ----------
+async function start(){
+  if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)){ $("loadTxt").textContent = "Quizzen skal køre på en computer (Spotify tillader ikke afspilning på websider på telefoner)."; show("loading"); return; }
+  const params = new URLSearchParams(location.search);
+  if(params.get("code")){
+    try { await tokenRequest({ grant_type:"authorization_code", code:params.get("code"), redirect_uri:REDIRECT, client_id:CLIENT_ID, code_verifier:localStorage.nq_verifier }); }
+    catch(e){ show("setup"); history.replaceState(null, "", REDIRECT); return; }
+    history.replaceState(null, "", REDIRECT);
+  }
+  try { await getToken(); } catch(e){ show("setup"); return; }
+  show("loading");
+  try {
+    $("loadTxt").textContent = "Starter Spotify-afspiller…";
+    await initPlayer();
+    const warn = [];
+    SONGS = [];
+    let n = 0;
+    for(let c = 0; c < KATEGORIER.length; c++){
+      SONGS[c] = [];
+      for(let r = 0; r < 5; r++){
+        $("loadTxt").textContent = `Finder sangene på Spotify… ${++n}/${KATEGORIER.length * VALUES.length}`;
+        const str = KATEGORIER[c].sange[r];
+        const s = str ? await resolveSong(str) : null;
+        SONGS[c][r] = s;
+        if(!s) warn.push(`${KATEGORIER[c].navn} ${VALUES[r]}: "${str || "mangler"}" blev ikke fundet`);
+      }
+    }
+    $("warnList").innerHTML = warn.map(esc).join("<br>");
+  } catch(e){ $("loadTxt").textContent = "Fejl: " + e.message; return; }
+  show("loading", false);
+  if(G.used.length){ goBoard(); return; }       // spil i gang → fortsæt
+  drawTeamInputs();
+  show("teamsCard");
+}
+
+$("loginBtn").onclick = login;
+// Holdopsætning: 2–6 hold
+let teamDraft = null;
+function drawTeamInputs(){
+  if(!teamDraft) teamDraft = G.teams.map(t => t.name.startsWith("Hold ") ? "" : t.name);
+  $("teamInputs").innerHTML = teamDraft.map((n, i) =>
+    `<div class="teamRow"><input data-ti="${i}" placeholder="Hold ${i + 1}" value="${esc(n)}"><button class="ghost small" data-rm="${i}" ${teamDraft.length <= 2 ? "disabled" : ""}>✕</button></div>`).join("");
+  $("addTeam").disabled = teamDraft.length >= 6;
+}
+$("teamInputs").oninput = e => { if(e.target.dataset.ti) teamDraft[+e.target.dataset.ti] = e.target.value; };
+$("teamInputs").onclick = e => { const b = e.target.closest("[data-rm]"); if(b && teamDraft.length > 2){ teamDraft.splice(+b.dataset.rm, 1); drawTeamInputs(); } };
+$("addTeam").onclick = () => { if(teamDraft.length < 6){ teamDraft.push(""); drawTeamInputs(); $("teamInputs").querySelector(`[data-ti="${teamDraft.length - 1}"]`).focus(); } };
+$("startBtn").onclick = async () => {
+  await player.activateElement();
+  const names = [...document.querySelectorAll("#teamInputs input")].map((el, i) => el.value.trim() || "Hold " + (i + 1));
+  G.teams = names.map(name => ({ name, score:0, stolen:0, helped:0 })); G.turn = 0; save();
+  show("teamsCard", false); goBoard();
+};
+$("board").onclick = async e => { const b = e.target.closest("[data-tile]"); if(b && !b.disabled){ await player.activateElement(); openTile(b.dataset.tile); } };
+$("scores").onclick = e => { const b = e.target.closest("[data-adj]"); if(!b) return; const [i, d] = b.dataset.adj.split(":").map(Number); G.teams[i].score += d; save(); drawScores(); };
+$("playBtn").onclick = playFull;
+$("nextBtn").onclick = nextClip;
+$("awards").onclick = e => { const b = e.target.closest("[data-award]"); if(b) toggleAward(+b.dataset.award); };
+$("revealBtn").onclick = reveal;
+$("stealBox").onclick = e => { const b = e.target.closest("[data-steal]"); if(b) toggleSteal(+b.dataset.steal); else if(e.target.closest("[data-help]")) toggleHelp(); };
+$("backBtn").onclick = back;
+$("resetBtn").onclick = () => { if(!$("resetBtn").dataset.sure){ $("resetBtn").dataset.sure = 1; $("resetBtn").textContent = "Sikker? Tryk igen"; setTimeout(() => { delete $("resetBtn").dataset.sure; $("resetBtn").textContent = "Nyt spil"; }, 3000); return; }
+  localStorage.removeItem("nq_game"); location.reload(); };
+$("fsBtn").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+document.addEventListener("keydown", e => {
+  if(e.target.tagName === "INPUT") return;
+  if(!Q || $("qView").classList.contains("hidden")) return;
+  if(e.key === " "){ e.preventDefault(); if(Q.phase === "guess") playFull(); }
+  else if(e.key === "n" || e.key === "N") nextClip();
+  else if(e.key === "l" || e.key === "L") toggleHelp();
+  else if(e.key === "v" || e.key === "V") reveal();
+  else if(e.key === "ArrowRight" && Q.phase === "done") back();
+});
+// ---------- Fyrværkeri i baggrunden (stille og roligt) ----------
+(function fireworks(){
+  const cv = $("fx"), cx = cv.getContext("2d");
+  const resize = () => { cv.width = innerWidth; cv.height = innerHeight; }; resize(); addEventListener("resize", resize);
+  const cols = ["#ffd25e","#ffffff","#ff7ab6","#7ab8ff","#9dff9d","#ffb35e"];
+  let parts = [], rockets = [], next = 0;
+  const burst = (x, y) => { const c = cols[Math.floor(Math.random()*cols.length)], n = 70;
+    for(let i = 0; i < n; i++){ const a = i / n * Math.PI * 2, sp = 1.5 + Math.random() * 2.6;
+      parts.push({ x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, life:1, c }); } };
+  const frame = t => {
+    cx.globalCompositeOperation = "destination-out"; cx.fillStyle = "rgba(0,0,0,.18)"; cx.fillRect(0, 0, cv.width, cv.height);
+    cx.globalCompositeOperation = "lighter";
+    if(t > next && !document.hidden){ next = t + 1800 + Math.random() * 2600;
+      rockets.push({ x: cv.width * (.1 + Math.random() * .8), y: cv.height + 10, vy: -(7 + Math.random() * 3), ty: cv.height * (.12 + Math.random() * .3) }); }
+    for(const r of rockets){ r.y += r.vy; r.vy *= .985; cx.fillStyle = "#ffe9a8"; cx.globalAlpha = .7; cx.fillRect(r.x - 1, r.y, 2, 6); if(r.y <= r.ty){ r.done = true; burst(r.x, r.y); } }
+    rockets = rockets.filter(r => !r.done);
+    for(const p of parts){ p.x += p.vx; p.y += p.vy; p.vy += .035; p.vx *= .985; p.vy *= .985; p.life -= .011;
+      cx.globalAlpha = Math.max(0, p.life) * .55; cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, 1.8, 0, 7); cx.fill(); }
+    parts = parts.filter(p => p.life > 0); cx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+})();
+start();
+</script>
+</body>
+</html>

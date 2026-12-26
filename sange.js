@@ -1,6 +1,6 @@
 // SANGE TIL QUIZZEN – 6 kategorier × 5 sange (100, 200, 300, 400, 500 i rækkefølge, let → svær).
 // Skriv hver sang som "Titel - Kunstner". Valgfrit: " @ 45", " @ 14,5" eller " @ 1:02" = hvor omkvædet starter.
-// " > 0,5" = spring stille start over (klippene starter 0,5 sek inde).
+// " > 0,5" = spring stille start over (klippene starter 0,5 sek inde). " @ " i de andre kategorier = hvor sangen spiller fra efter "Vis svar".
 // omkvaed: true = klippene i den kategori starter i omkvædet i stedet for i starten af sangen.
 const KATEGORIER = [
   { navn: "2026", sange: [
@@ -13,20 +13,20 @@ const KATEGORIER = [
   { navn: "2010'erne", sange: [
     "We Found Love - Rihanna",
     "I Mine Øjne - Rasmus Seebach",
-    "Alright - Kendrick Lamar",
     "Shallow - Lady Gaga",
+    "Alright - Kendrick Lamar",
     "Mest Ondt - Burhan G",
   ]},
   { navn: "2000'erne", sange: [
     "Oops!...I Did It Again - Britney Spears",
     "Kun for mig - Medina",
-    "Seven Nation Army - The White Stripes > 0,5",
-    "Smuk som et stjerneskud - Brødrene Olsen",
-    "Complicated - Avril Lavigne",
+    "Seven Nation Army - The White Stripes > 0,5 @ 2:04",
+    "Smuk som et stjerneskud - Brødrene Olsen > 1,7 @ 1:35",
+    "Complicated - Avril Lavigne @ 1:00",
   ]},
   { navn: "1990'erne", sange: [
-    "Iris - The Goo Goo Dolls",
-    "Gangsta's Paradise - Coolio",
+    "Iris - The Goo Goo Dolls @ 1:33",
+    "Gangsta's Paradise - Coolio @ 0:47",
     "No Scrubs - TLC",
     "Kiss Me - Sixpence None The Richer > 1",
     "Zombie - The Cranberries",

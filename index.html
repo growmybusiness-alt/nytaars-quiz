@@ -106,6 +106,7 @@
   #cover { display:none; width:min(300px, 60vw, 34vh); aspect-ratio:1; object-fit:cover; border-radius:14px; border:3px solid var(--gold); box-shadow:0 14px 50px rgba(0,0,0,.6), 0 0 40px rgba(255,210,94,.35); }
   #qView.done #status, #qView.done #msg, #qView.done #stages, #qView.done #hint { display:none; }
   #hint { font-size:clamp(22px, 2.6vw, 34px); font-weight:800; color:var(--gold); text-shadow:0 0 24px rgba(255,210,94,.45); animation:pop .5s cubic-bezier(.2,1.4,.4,1) both; }
+  #hint .hintImg img { width:clamp(90px, 13vh, 150px); aspect-ratio:1; object-fit:cover; border-radius:50%; border:3px solid var(--gold); box-shadow:0 0 30px rgba(255,210,94,.4); display:block; margin:0 auto 8px; animation:pop .5s cubic-bezier(.2,1.4,.4,1) both; }
   #hint small { display:block; font-size:14px; color:var(--dim); font-weight:600; text-shadow:none; }
   #cover.show { display:block; animation:pop .6s cubic-bezier(.2,1.4,.4,1) both; }
   #answer { font-size:32px; font-weight:900; }
@@ -367,7 +368,7 @@ function drawSteals(){
   const box = $("stealBox");
   if(!Q || Q.phase !== "guess" || !Q.ready){ show("stealBox", false); return; }
   const hl = helpsLeft(G.turn);
-  let btns = (Q.helped || hl > 0) ? `<button class="stealBtn ${Q.helped ? "on" : ""}" data-help="1"><span class="tok">🛟<i>${hl}</i></span>${Q.helped ? "Kunstner vist ✓" : `Livlinje: ${esc(teamLabel(G.turn))} får kunstneren`}</button>` : "";
+  let btns = (Q.helped || hl > 0) ? `<button class="stealBtn ${Q.helped ? "on" : ""}" data-help="1"><span class="tok">🛟<i>${hl}</i></span>${Q.helped ? "Livlinje ✓" : "Livlinje"}</button>` : "";
   btns += G.teams.map((t, i) => {
     if(i === G.turn) return "";
     const on = Q.steals[i] != null, left = stealsLeft(i);
@@ -383,6 +384,16 @@ function toggleSteal(i){
   else if(stealsLeft(i) > 0){ Q.steals[i] = Q.stage; t.stolen = (t.stolen || 0) + 1; }
   save(); drawSteals(); drawScores();
 }
+// Kunstnerens Spotify-billede (første kunstner på sangen)
+async function artistImg(song){
+  if(song.artistImg !== undefined) return song.artistImg;
+  try {
+    const t = await api(`/tracks/${song.uri.split(":").pop()}`);
+    const a = await api(`/artists/${t.artists[0].id}`);
+    song.artistImg = (a.images[1] || a.images[0] || {}).url || null;
+  } catch(e){ song.artistImg = null; }
+  return song.artistImg;
+}
 // Livlinje: holdet med turen får kunstneren at vide (tryk igen = fortryd, hvis det var en fejl)
 function toggleHelp(){
   if(!Q || Q.phase !== "guess" || !Q.ready) return;
@@ -390,7 +401,12 @@ function toggleHelp(){
   if(Q.helped){ Q.helped = false; t.helped = (t.helped || 0) - 1; show("hint", false); }
   else if(helpsLeft(G.turn) > 0){
     Q.helped = true; t.helped = (t.helped || 0) + 1;
-    $("hint").innerHTML = `<small>Kunstner</small>${esc(Q.song.artists)}`; show("hint");
+    const song = Q.song;
+    $("hint").innerHTML = `<div class="hintImg"></div><small>Kunstner</small>${esc(song.artists)}`; show("hint");
+    artistImg(song).then(url => {
+      if(!url || !Q || Q.song !== song || !Q.helped) return;
+      const box = $("hint").querySelector(".hintImg"); if(box) box.innerHTML = `<img src="${url}" alt="">`;
+    });
   }
   save(); drawSteals(); drawScores();
 }

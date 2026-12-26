@@ -28,7 +28,7 @@ const KATEGORIER = [
     "Iris - The Goo Goo Dolls @ 1:33",
     "Gangsta's Paradise - Coolio @ 0:47",
     "No Scrubs - TLC",
-    "Kiss Me - Sixpence None The Richer > 1",
+    "Kiss Me - Sixpence None The Richer > 1 @ 0:38",
     "Zombie - The Cranberries",
   ]},
   { navn: "Omkvæd først", omkvaed: true, sange: [

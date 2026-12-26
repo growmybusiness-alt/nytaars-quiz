@@ -111,6 +111,24 @@
   #cover.show { display:block; animation:pop .6s cubic-bezier(.2,1.4,.4,1) both; }
   #answer { font-size:32px; font-weight:900; }
   #answer small { display:block; font-size:20px; color:var(--dim); font-weight:500; }
+  #artistOv { position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; cursor:pointer;
+    background:radial-gradient(ellipse at 50% 45%, rgba(20,30,140,.85), rgba(3,5,31,.96) 70%); backdrop-filter:blur(6px); animation:ovIn .45s ease both; }
+  #artistOv.hidden { display:none; }
+  #artistOv.out { animation:ovOut .55s cubic-bezier(.5,0,.75,0) both; }
+  #artistOv .ovGlow { position:absolute; width:70vmin; height:70vmin; border-radius:50%; background:radial-gradient(circle, rgba(255,210,94,.35), transparent 65%); animation:ovPulse 2.4s ease-in-out infinite alternate; }
+  #artistOv .ovImg { position:relative; width:min(52vh, 70vw); aspect-ratio:1; border-radius:50%; border:6px solid var(--gold); overflow:hidden; background:rgba(255,255,255,.06);
+    box-shadow:0 0 0 10px rgba(255,210,94,.15), 0 30px 90px rgba(0,0,0,.7), 0 0 80px rgba(255,210,94,.45); animation:ovImgIn .8s cubic-bezier(.2,1.3,.4,1) .05s both; }
+  #artistOv .ovImg img { width:100%; height:100%; object-fit:cover; display:block; }
+  #artistOv .ovLbl { position:relative; color:var(--dim); letter-spacing:6px; text-transform:uppercase; font-weight:700; font-size:16px; animation:ovUp .6s ease .35s both; }
+  #artistOv .ovName { position:relative; font-size:clamp(40px, 7vw, 96px); font-weight:900; color:var(--gold); text-align:center; line-height:1.05; padding:0 30px;
+    text-shadow:3px 3px 0 #000a, 0 0 40px rgba(255,210,94,.5); animation:ovUp .7s cubic-bezier(.2,1.3,.4,1) .45s both; }
+  #artistOv .ovTap { position:relative; color:var(--dim); font-size:13px; opacity:.6; animation:ovUp .6s ease 1s both; }
+  #artistOv.out .ovGlow, #artistOv.out .ovImg, #artistOv.out .ovName, #artistOv.out .ovLbl, #artistOv.out .ovTap { animation:none; }
+  @keyframes ovIn { from { opacity:0; } to { opacity:1; } }
+  @keyframes ovOut { from { opacity:1; transform:none; } to { opacity:0; transform:translateY(70vh) scale(.6); } }
+  @keyframes ovImgIn { from { transform:scale(.2) rotate(-25deg); opacity:0; } to { transform:none; opacity:1; } }
+  @keyframes ovUp { from { transform:translateY(40px); opacity:0; } to { transform:none; opacity:1; } }
+  @keyframes ovPulse { from { transform:scale(.9); opacity:.7; } to { transform:scale(1.1); opacity:1; } }
   @keyframes pop { from { transform:scale(.4) rotate(-8deg); opacity:0; } to { transform:none; opacity:1; } }
   #confetti { position:fixed; inset:0; pointer-events:none; z-index:50; }
   .keys { color:var(--dim); font-size:13px; margin-top:auto; padding-top:16px; text-align:center; opacity:.7; }
@@ -171,7 +189,6 @@
     <img id="cover" alt="">
     <div id="answer"></div>
     <div class="hidden" id="awardBox" style="display:flex; flex-direction:column; align-items:center; gap:10px">
-      <div style="color:var(--dim)">Hvem havde ret? (tryk igen for at fortryde)</div>
       <div class="actions" id="awards"></div>
     </div>
     <div class="actions"><button class="hidden" id="backBtn">Tilbage til pladen →</button></div>
@@ -185,6 +202,7 @@
 
 <canvas id="fx"></canvas>
 <canvas id="confetti"></canvas>
+<div id="artistOv" class="hidden"><div class="ovGlow"></div><div class="ovImg"></div><div class="ovLbl">Livlinje</div><div class="ovName"></div><div class="ovTap">tryk for at lukke</div></div>
 <script src="sange.js"></script>
 <script>
 const CLIENT_ID = "f1460dbd221c43a2906277d5cd2e50a0";
@@ -394,15 +412,31 @@ async function artistImg(song){
   } catch(e){ song.artistImg = null; }
   return song.artistImg;
 }
+// Stor kunstner-visning (livlinje): flyver ind, tryk for at sende den ned igen
+function openArtistOv(song){
+  const ov = $("artistOv");
+  ov.classList.remove("out");
+  ov.querySelector(".ovName").textContent = song.artists;
+  ov.querySelector(".ovImg").innerHTML = "";
+  show("artistOv", false); void ov.offsetWidth; show("artistOv");   // genstart animationen
+  artistImg(song).then(url => { if(url && !ov.classList.contains("hidden")) ov.querySelector(".ovImg").innerHTML = `<img src="${url}" alt="">`; });
+}
+function closeArtistOv(){
+  const ov = $("artistOv");
+  if(ov.classList.contains("hidden") || ov.classList.contains("out")) return;
+  ov.classList.add("out");
+  setTimeout(() => { ov.classList.add("hidden"); ov.classList.remove("out"); }, 550);
+}
 // Livlinje: holdet med turen får kunstneren at vide (tryk igen = fortryd, hvis det var en fejl)
 function toggleHelp(){
   if(!Q || Q.phase !== "guess" || !Q.ready) return;
   const t = G.teams[G.turn];
-  if(Q.helped){ Q.helped = false; t.helped = (t.helped || 0) - 1; show("hint", false); }
+  if(Q.helped){ Q.helped = false; t.helped = (t.helped || 0) - 1; show("hint", false); closeArtistOv(); }
   else if(helpsLeft(G.turn) > 0){
     Q.helped = true; t.helped = (t.helped || 0) + 1;
     const song = Q.song;
-    $("hint").innerHTML = `<div class="hintImg"></div><small>Kunstner</small>${esc(song.artists)}`; show("hint");
+    $("hint").innerHTML = `<div class="hintImg"></div>${esc(song.artists)}`; show("hint");
+    openArtistOv(song);
     artistImg(song).then(url => {
       if(!url || !Q || Q.song !== song || !Q.helped) return;
       const box = $("hint").querySelector(".hintImg"); if(box) box.innerHTML = `<img src="${url}" alt="">`;
@@ -434,6 +468,7 @@ async function openTile(id){
   try { await prepareTrack(song.uri); }
   catch(e){ if(!Q || Q.id !== id) return; Q.failed = true; $("playBtn").disabled = false; setStatus("Spotify svarede ikke – tryk ▶ for at prøve igen"); return; }
   if(!Q || Q.id !== id) return;
+  artistImg(song);   // hent kunstnerbilledet på forhånd, så livlinjen er klar med det samme
   Q.ready = true; $("playBtn").disabled = false; setStatus("Tryk ▶ (eller mellemrum) for at afspille 1 sek"); drawSteals();
 }
 function alertMsg(t){ setStatus(t); }
@@ -603,7 +638,9 @@ $("backBtn").onclick = back;
 $("resetBtn").onclick = () => { if(!$("resetBtn").dataset.sure){ $("resetBtn").dataset.sure = 1; $("resetBtn").textContent = "Sikker? Tryk igen"; setTimeout(() => { delete $("resetBtn").dataset.sure; $("resetBtn").textContent = "Nyt spil"; }, 3000); return; }
   localStorage.removeItem("nq_game"); location.reload(); };
 $("fsBtn").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+$("artistOv").onclick = closeArtistOv;
 document.addEventListener("keydown", e => {
+  if(!$("artistOv").classList.contains("hidden")){ e.preventDefault(); closeArtistOv(); return; }
   if(e.target.tagName === "INPUT") return;
   if(!Q || $("qView").classList.contains("hidden")) return;
   if(e.key === " "){ e.preventDefault(); if(Q.phase === "guess") playFull(); }

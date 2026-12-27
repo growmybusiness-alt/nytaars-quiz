@@ -5,7 +5,7 @@
 const KATEGORIER = [
   { navn: "2026", sange: [
     "Shen Mao - Kundo",
-    "Kendt Mig En Uge - Mille",
+    "Hader Ik Mig Selv Sammen Med Dig - Mille",
     "FEVER DREAM - Alex Warren @ 0:35",
     "Ran To Atlanta - Drake",
     "Great Expectation - SIENNA SPIRO > 1",

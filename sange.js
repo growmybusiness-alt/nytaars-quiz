@@ -5,16 +5,16 @@
 const KATEGORIER = [
   { navn: "2026", sange: [
     "Shen Mao - Kundo",
-    "Hader Ik Mig Selv Sammen Med Dig - Mille",
-    "FEVER DREAM - Alex Warren @ 0:35",
+    "Hader Ik Mig Selv Sammen Med Dig - Mille @ 0:49",
+    "The Cure - Olivia Rodrigo",
     "Ran To Atlanta - Drake",
     "Great Expectation - SIENNA SPIRO > 1",
   ]},
   { navn: "2010'erne", sange: [
-    "Beauty And A Beat - Justin Bieber",
+    "Beauty And A Beat - Justin Bieber @ 0:28",
     "Shallow - Lady Gaga @ 1:59",
-    "I Mine Øjne - Rasmus Seebach @ 1:57",
     "Redbone - Childish Gambino",
+    "Nights - Frank Ocean @ 1:53",
     "Mest Ondt - Burhan G",
   ]},
   { navn: "2000'erne", sange: [

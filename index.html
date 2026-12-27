@@ -131,6 +131,17 @@
   @keyframes ovPulse { from { transform:scale(.9); opacity:.7; } to { transform:scale(1.1); opacity:1; } }
   @keyframes pop { from { transform:scale(.4) rotate(-8deg); opacity:0; } to { transform:none; opacity:1; } }
   #confetti { position:fixed; inset:0; pointer-events:none; z-index:80; }
+
+  /* Stjæle-animation */
+  .stealFx { position:fixed; inset:0; z-index:70; pointer-events:none; }
+  .stealFx > div { position:fixed; left:0; top:0; will-change:transform; opacity:1; }
+  .stealFx .sfTxt { opacity:0; }
+  .sfBag { font-size:clamp(60px, 9vw, 120px); line-height:1; text-align:center; }
+  .sfBag b { display:block; font-size:clamp(26px, 3vw, 44px); color:var(--gold); font-weight:900; text-shadow:3px 3px 0 #000a, 0 0 24px rgba(255,210,94,.6); margin-top:-8px; }
+  .sfThief { font-size:clamp(80px, 11vw, 150px); line-height:1; }
+  .sfTxt { font-size:clamp(48px, 8vw, 110px); font-weight:900; color:#ff5a5f; letter-spacing:4px; text-shadow:4px 4px 0 #000a, 0 0 40px rgba(255,90,95,.6); white-space:nowrap; }
+  .team.robbed { animation:robbed .9s ease both; }
+  @keyframes robbed { 0% { transform:scale(1); } 25% { transform:scale(1.1) rotate(-2deg); box-shadow:0 0 0 4px var(--gold), 0 0 60px rgba(255,210,94,.9); } 50% { transform:scale(1.05) rotate(2deg); } 100% { transform:none; } }
   /* ---------- Finale: podium, optælling, raketter ---------- */
   #finale { position:fixed; inset:0; z-index:60; overflow:hidden; background:linear-gradient(180deg, #000106 0%, #040a3a 55%, #170f3c 100%); animation:ovIn 1s ease both; }
   #finale.hidden { display:none; }
@@ -597,8 +608,45 @@ function toggleAward(i){
   if(!Q || Q.phase !== "done") return;
   const pts = ptsFor(i);
   if(Q.awarded[i]){ G.teams[i].score -= pts; delete Q.awarded[i]; }
-  else { G.teams[i].score += pts; Q.awarded[i] = true; confetti(); }
+  else {
+    G.teams[i].score += pts; Q.awarded[i] = true;
+    if(i !== Q.turnTeam){ save(); drawAwards(); stealAnim(i, pts); return; }   // vellykket stjæl → tyven hapser pointene
+    confetti();
+  }
   save(); drawAwards(); drawScores();
+}
+// Tyven løber ind, snupper pengesækken med pointene og stikker af med den til holdets kort
+function stealAnim(i, pts){
+  const cards = document.querySelectorAll("#scores .team"), card = cards[i];
+  if(!card){ drawScores(); return; }
+  const cb = card.getBoundingClientRect(), W = innerWidth, H = innerHeight, cx = W / 2, cy = H * .42;
+  const fx = document.createElement("div"); fx.className = "stealFx";
+  fx.innerHTML = `<div class="sfBag">💰<b>+${pts.toLocaleString("da-DK")}</b></div><div class="sfThief">🥷</div><div class="sfTxt">STJÅLET!</div>`;
+  document.body.appendChild(fx);
+  const bag = fx.querySelector(".sfBag"), thief = fx.querySelector(".sfThief"), txt = fx.querySelector(".sfTxt");
+  const at = (el, x, y) => `translate(${x - el.offsetWidth / 2}px, ${y - el.offsetHeight / 2}px)`;
+  const tx = cb.left + cb.width / 2, ty = cb.top + cb.height / 2;
+  bag.animate([{ transform:at(bag, cx, cy) + " scale(0)" }, { transform:at(bag, cx, cy) + " scale(1.2)", offset:.6 }, { transform:at(bag, cx, cy) + " scale(1)" }], { duration:450, fill:"both", easing:"ease-out" });
+  thief.animate([
+    { transform:at(thief, -150, cy + 20) + " rotate(-8deg)" },
+    { transform:at(thief, cx * .45, cy) + " rotate(8deg)", offset:.35 },
+    { transform:at(thief, cx * .8, cy + 10) + " rotate(-8deg)", offset:.7 },
+    { transform:at(thief, cx - 70, cy + 10) + " rotate(0deg)" }], { duration:850, delay:350, fill:"both", easing:"ease-in" });
+  txt.animate([{ transform:at(txt, cx, cy - H * .22) + " scale(0) rotate(-12deg)", opacity:0 }, { transform:at(txt, cx, cy - H * .22) + " scale(1.15) rotate(-6deg)", opacity:1, offset:.6 },
+    { transform:at(txt, cx, cy - H * .22) + " scale(1) rotate(-6deg)", opacity:1 }], { duration:500, delay:1150, fill:"both", easing:"ease-out" });
+  const midX = (cx + tx) / 2, midY = Math.min(cy, ty) - H * .18;
+  setTimeout(() => {
+    bag.animate([{ transform:at(bag, cx, cy) }, { transform:at(bag, midX, midY) + " scale(.8)" }, { transform:at(bag, tx, ty) + " scale(.35)" }], { duration:900, fill:"forwards", easing:"ease-in-out" });
+    thief.animate([{ transform:at(thief, cx - 70, cy + 10) }, { transform:at(thief, midX - 60, midY + 10) + " rotate(-10deg) scale(.85)" }, { transform:at(thief, tx - 50, ty) + " rotate(10deg) scale(.4)", opacity:.9 }],
+      { duration:900, fill:"forwards", easing:"ease-in-out" });
+    txt.animate([{ opacity:1 }, { opacity:0 }], { duration:500, delay:500, fill:"forwards" });
+  }, 1700);
+  setTimeout(() => {
+    fx.remove(); drawScores();
+    const c2 = document.querySelectorAll("#scores .team")[i];
+    if(c2){ c2.classList.add("robbed"); const pt = c2.querySelector(".pt");
+      const from = G.teams[i].score - pts; if(pt){ pt.textContent = from; const t0 = performance.now(); const f = now => { const p = Math.min(1, (now - t0) / 700); pt.textContent = Math.round(from + pts * p); if(p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); } }
+  }, 2650);
 }
 let roundEndedAt = 0;
 function back(){ if(performance.now() - roundEndedAt < 800) return; if(Q && Q.phase === "done" && !Q.turnDone){ Q.turnDone = true; G.turn = (G.turn + 1) % G.teams.length; save(); } goBoard();
@@ -849,7 +897,7 @@ async function showFinale(){
   finFx.intense = true;
   for(let b = 0; b < 10; b++) setTimeout(() => finBurst(innerWidth * (.1 + Math.random() * .8), innerHeight * (.08 + Math.random() * .3)), 1400 + b * 260);
   await wait(4200); if(!alive()) return;
-  $("finWinner").innerHTML = `<small>Godt nytår!</small><div class="wn">🏆 ${esc(top[0].name)}</div><div class="ws">vinder med ${top[0].score.toLocaleString("da-DK")} point</div>`;
+  $("finWinner").innerHTML = `<small>Godt nytår!</small><div class="wn">🏆 ${esc(top[0].name)}</div>`;
   confetti(); await wait(1500); finFx.emit = [];
   show("finClose");
 }

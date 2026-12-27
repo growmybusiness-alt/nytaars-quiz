@@ -6,23 +6,23 @@ const KATEGORIER = [
   { navn: "2026", sange: [
     "Shen Mao - Kundo",
     "Ham Med Guitaren - Christopher",
-    "FEVER DREAM - Alex Warren",
-    "drop dead - Olivia Rodrigo",
+    "FEVER DREAM - Alex Warren @ 0:35",
+    "Great Expectation - SIENNA SPIRO",
     "Secondhand - Don Toliver",
   ]},
   { navn: "2010'erne", sange: [
     "We Found Love - Rihanna",
+    "Shallow - Lady Gaga @ 1:59",
     "I Mine Øjne - Rasmus Seebach @ 1:57",
-    "Shallow - Lady Gaga",
     "Alright - Kendrick Lamar @ 1:27",
     "Mest Ondt - Burhan G",
   ]},
   { navn: "2000'erne", sange: [
     "Oops!...I Did It Again - Britney Spears",
-    "Kun for mig - Medina",
+    "Kun for mig - Medina @ 2:08",
     "Seven Nation Army - The White Stripes > 0,5 @ 2:04",
-    "Smuk som et stjerneskud - Brødrene Olsen > 1,7 @ 1:35",
     "Complicated - Avril Lavigne @ 1:00",
+    "Smuk som et stjerneskud - Brødrene Olsen > 1,7 @ 1:35",
   ]},
   { navn: "1990'erne", sange: [
     "Iris - The Goo Goo Dolls @ 1:33",

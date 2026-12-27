@@ -5,7 +5,7 @@
 const KATEGORIER = [
   { navn: "2026", sange: [
     "Shen Mao - Kundo",
-    "Ham Med Guitaren - Christopher",
+    "Kendt Mig En Uge - Mille",
     "FEVER DREAM - Alex Warren @ 0:35",
     "Ran To Atlanta - Drake",
     "Great Expectation - SIENNA SPIRO > 1",
@@ -20,7 +20,7 @@ const KATEGORIER = [
   { navn: "2000'erne", sange: [
     "Oops!...I Did It Again - Britney Spears",
     "Kun for mig - Medina @ 2:08",
-    "Seven Nation Army - The White Stripes > 0,5 @ 2:04",
+    "Right Now - Akon @ 0:42",
     "Complicated - Avril Lavigne @ 1:00",
     "Smuk som et stjerneskud - Brødrene Olsen > 1,7 @ 1:35",
   ]},
@@ -28,7 +28,7 @@ const KATEGORIER = [
     "Iris - The Goo Goo Dolls @ 1:33",
     "Gangsta's Paradise - Coolio @ 0:47",
     "No Scrubs - TLC",
-    "Kiss Me - Sixpence None The Richer > 1 @ 0:38",
+    "Black Or White - Michael Jackson",
     "Zombie - The Cranberries",
   ]},
   { navn: "Omkvæd først", omkvaed: true, sange: [

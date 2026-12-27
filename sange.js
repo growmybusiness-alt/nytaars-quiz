@@ -7,14 +7,14 @@ const KATEGORIER = [
     "Shen Mao - Kundo",
     "Ham Med Guitaren - Christopher",
     "FEVER DREAM - Alex Warren @ 0:35",
+    "Ran To Atlanta - Drake",
     "Great Expectation - SIENNA SPIRO > 1",
-    "Secondhand - Don Toliver",
   ]},
   { navn: "2010'erne", sange: [
-    "We Found Love - Rihanna",
+    "Beauty And A Beat - Justin Bieber",
     "Shallow - Lady Gaga @ 1:59",
     "I Mine Øjne - Rasmus Seebach @ 1:57",
-    "Alright - Kendrick Lamar @ 1:27",
+    "Redbone - Childish Gambino",
     "Mest Ondt - Burhan G",
   ]},
   { navn: "2000'erne", sange: [

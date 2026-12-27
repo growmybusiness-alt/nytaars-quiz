@@ -205,6 +205,38 @@
   @keyframes waveR { from { transform:rotate(-12deg); } to { transform:rotate(18deg); } }
   @keyframes tear { 0% { transform:translateY(0); opacity:0; } 20% { opacity:1; } 100% { transform:translateY(16px); opacity:0; } }
 
+  /* ---------- Uafgjort → tiebreaker ---------- */
+  #tie { position:fixed; inset:0; z-index:65; overflow:hidden; background:radial-gradient(ellipse at 50% 42%, #2a0b3d 0%, #0b0320 45%, #020008 80%); animation:ovIn .6s ease both; }
+  #tie.hidden { display:none; }
+  #tie .tWrap { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3vh; z-index:2; }
+  #tie.boom .tWrap { animation:bigShake .6s ease-out both; }
+  #tie .tFlash { position:absolute; inset:0; background:#dfe8ff; opacity:0; pointer-events:none; z-index:3; }
+  #tie svg.bolt { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; filter:drop-shadow(0 0 6px #b9d3ff) drop-shadow(0 0 22px #5a8cff); }
+  #tieSub { font-size:clamp(20px, 2.4vw, 34px); color:var(--dim); letter-spacing:8px; text-transform:uppercase; font-weight:800; min-height:1.3em; }
+  #tieSub.pop { animation:ovUp .6s ease both; }
+  #tieBig { font-size:clamp(70px, 13vw, 210px); font-weight:900; letter-spacing:6px; line-height:1; color:transparent; opacity:0;
+    background:linear-gradient(180deg, #ffffff 0%, #ffe9a8 35%, var(--gold2) 58%, #ff4d5a 100%); -webkit-background-clip:text; background-clip:text;
+    filter:drop-shadow(0 7px 0 #4a000c) drop-shadow(0 0 50px rgba(255,80,90,.6)); }
+  #tieBig.slam { animation:slam .65s cubic-bezier(.2,1.5,.4,1) both, glitch 2.6s steps(1) 1.2s infinite; }
+  @keyframes slam { 0% { transform:scale(4.5) rotate(-8deg); opacity:0; } 55% { transform:scale(.9) rotate(1.5deg); opacity:1; } 100% { transform:none; opacity:1; } }
+  @keyframes glitch { 0%, 90%, 100% { transform:none; } 91% { transform:translate(-8px, 2px) skewX(10deg); } 93% { transform:translate(7px, -3px) skewX(-8deg); } 95% { transform:translate(-3px, 1px); } }
+  @keyframes bigShake { 0%, 100% { transform:none; } 10% { transform:translate(-22px, 10px) rotate(-1.2deg); } 25% { transform:translate(18px, -12px) rotate(1deg); }
+    40% { transform:translate(-14px, 7px); } 55% { transform:translate(10px, -5px); } 70% { transform:translate(-6px, 3px); } 85% { transform:translate(3px, -2px); } }
+  #tieTeams { display:flex; align-items:center; justify-content:center; gap:clamp(14px, 2.6vw, 46px); flex-wrap:wrap; padding:0 3vw; }
+  .tTeam { display:flex; flex-direction:column; align-items:center; opacity:0; transform:translate(var(--tx), var(--ty)) scale(.6); }
+  #tieTeams.in .tTeam { transition:transform .75s cubic-bezier(.2,1.35,.4,1), opacity .3s; transform:none; opacity:1; }
+  .tTeam .figs { opacity:1; height:clamp(80px, 13vh, 140px); }
+  .tTeam .tName { font-size:clamp(28px, 3.6vw, 58px); font-weight:900; color:#fff; text-shadow:3px 3px 0 #000a, 0 0 28px var(--c); margin-top:6px; }
+  .tTeam .tScore { font-size:clamp(22px, 2.4vw, 38px); font-weight:900; color:var(--gold); text-shadow:2px 2px 0 #000a; }
+  .vs { font-size:clamp(50px, 7vw, 120px); font-weight:900; font-style:italic; color:#fff; opacity:0; text-shadow:0 0 24px #7ab8ff, 0 0 60px #ff4d5a, 4px 4px 0 #000a; }
+  #tieTeams.fight .vs { animation:vsPop .55s cubic-bezier(.2,1.7,.4,1) both, vsPulse .9s ease-in-out .55s infinite alternate; }
+  @keyframes vsPop { from { transform:scale(3) rotate(-20deg); opacity:0; } to { transform:none; opacity:1; } }
+  @keyframes vsPulse { from { transform:scale(1); } to { transform:scale(1.12); } }
+  #tieGo { display:flex; flex-direction:column; align-items:center; gap:14px; animation:ovUp .7s ease both; }
+  #tieGo .tieHead { font-size:clamp(30px, 4vw, 60px); font-weight:900; letter-spacing:8px; color:var(--gold); text-shadow:3px 3px 0 #000a, 0 0 40px rgba(255,210,94,.6); }
+  #tieGo .tieRule { color:var(--dim); font-size:clamp(16px, 1.6vw, 22px); }
+  #tieGo button { font-size:24px; padding:16px 34px; box-shadow:0 4px 0 #9a6a00, 0 0 40px rgba(255,210,94,.5); }
+
   .keys { color:var(--dim); font-size:13px; margin-top:auto; padding-top:16px; text-align:center; opacity:.7; }
   #warnList { color:#ffb4b4; font-size:15px; margin-top:10px; }
 </style>
@@ -279,6 +311,8 @@
 <div id="finale" class="hidden"><canvas id="finFx"></canvas><div class="finGround"></div><div id="finLosers"></div><div id="podium"></div>
   <div id="finTitle"></div><div id="finBig"></div><div id="finWinner"></div><button class="ghost hidden" id="finClose">Luk</button></div>
 <div id="artistOv" class="hidden"><div class="ovGlow"></div><div class="ovImg"></div><div class="ovLbl">Livlinje</div><div class="ovName"></div></div>
+<div id="tie" class="hidden"><div class="tWrap"><div id="tieSub"></div><div id="tieBig">UAFGJORT!</div><div id="tieTeams"></div>
+  <div id="tieGo" class="hidden"><div class="tieHead">⚡ TIEBREAKER ⚡</div><div class="tieRule">Én sang · 1, 3 og 10 sek · rigtigt svar vinder hele quizzen</div><button id="tieBtn">Start tiebreaker</button></div></div><div class="tFlash"></div></div>
 <script src="sange.js"></script>
 <script>
 const CLIENT_ID = "f1460dbd221c43a2906277d5cd2e50a0";
@@ -331,11 +365,12 @@ function norm(s){ return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036
 function parseSong(str){
   // " @ 43" / " @ 14,5" / " @ 1:02" = omkvæd (afsløring + "Omkvæd først"); " > 0,5" = spring stille start over
   const sec = t => { const m = t.trim().replace(",", ".").split(":"); return m.length === 2 ? (+m[0]) * 60 + parseFloat(m[1]) : parseFloat(m[0]); };
-  let s = str, chorus = null, skip = 0;
+  let s = str, chorus = null, skip = 0, after = null;
+  s = s.replace(/ ! ([\d:.,]+)/, (_, t) => { after = sec(t); return ""; });   // " ! 0:00" = start efter "Vis svar"
   s = s.replace(/ @ ([\d:.,]+)/, (_, t) => { chorus = sec(t); return ""; });
   s = s.replace(/ > ([\d:.,]+)/, (_, t) => { skip = sec(t); return ""; });
   const dash = s.lastIndexOf(" - ");
-  return dash > 0 ? { title:s.slice(0, dash).trim(), artist:s.slice(dash + 3).trim(), chorus, skip } : { title:s.trim(), artist:"", chorus, skip };
+  return dash > 0 ? { title:s.slice(0, dash).trim(), artist:s.slice(dash + 3).trim(), chorus, skip, after } : { title:s.trim(), artist:"", chorus, skip, after };
 }
 async function resolveSong(str){
   const cache = JSON.parse(localStorage.nq_songs || "{}");
@@ -351,7 +386,7 @@ async function resolveSong(str){
     if(!items.length) continue;
     const t = items.find(t => norm(t.name) === norm(p.title)) || items[0];
     const song = { uri:t.uri, name:t.name, artists:t.artists.map(a => a.name).join(", "), dur:t.duration_ms,
-      img:(t.album.images[0] || {}).url || "", chorus:p.chorus, skip:p.skip || 0 };
+      img:(t.album.images[0] || {}).url || "", chorus:p.chorus, skip:p.skip || 0, after:p.after };
     cache[str] = song; localStorage.nq_songs = JSON.stringify(cache);
     return song;
   }
@@ -448,7 +483,7 @@ const MAXMS = STAGES[STAGES.length - 1];
 
 function drawStages(){
   $("stages").innerHTML = STAGES.map((ms, i) =>
-    `<div class="${i < Q.stage ? "used" : i === Q.stage && Q.phase === "guess" ? "cur" : ""}"><b>${LABELS[i]}</b>${Q.value * MULT[i]} point</div>`).join("");
+    `<div class="${i < Q.stage ? "used" : i === Q.stage && Q.phase === "guess" ? "cur" : ""}"><b>${LABELS[i]}</b>${Q.tie ? "" : Q.value * MULT[i] + " point"}</div>`).join("");
   const tl = $("timeline");
   if(!tl.querySelector(".div")) STAGES.slice(0, -1).forEach(ms => { const d = document.createElement("div"); d.className = "div"; d.style.left = (ms / MAXMS * 100) + "%"; tl.appendChild(d); });
   $("tlUnl").style.width = (STAGES[Q.stage] / MAXMS * 100) + "%";
@@ -460,7 +495,7 @@ function drawStages(){
 // Stjæl: andre hold kan bruge en stjæler i gætterunden og gætter på samme klip som holdet med turen
 function drawSteals(){
   const box = $("stealBox");
-  if(!Q || Q.phase !== "guess" || !Q.ready){ show("stealBox", false); return; }
+  if(!Q || Q.tie || Q.phase !== "guess" || !Q.ready){ show("stealBox", false); return; }
   const hl = helpsLeft(G.turn);
   let btns = (Q.helped || hl > 0) ? `<button class="stealBtn ${Q.helped ? "on" : ""}" data-help="1"><span class="tok">🛟<i>${hl}</i></span>${Q.helped ? "Livlinje ✓" : "Livlinje"}</button>` : "";
   btns += G.teams.map((t, i) => {
@@ -472,7 +507,7 @@ function drawSteals(){
   box.innerHTML = btns; show("stealBox", !!btns);
 }
 function toggleSteal(i){
-  if(!Q || Q.phase !== "guess" || !Q.ready || i === G.turn) return;
+  if(!Q || Q.tie || Q.phase !== "guess" || !Q.ready || i === G.turn) return;
   const t = G.teams[i];
   if(Q.steals[i] != null){ delete Q.steals[i]; t.stolen = (t.stolen || 0) - 1; }
   else if(stealsLeft(i) > 0){ Q.steals[i] = Q.stage; t.stolen = (t.stolen || 0) + 1; }
@@ -505,7 +540,7 @@ function closeArtistOv(){
 }
 // Livlinje: holdet med turen får kunstneren at vide (tryk igen = fortryd, hvis det var en fejl)
 function toggleHelp(){
-  if(!Q || Q.phase !== "guess" || !Q.ready) return;
+  if(!Q || Q.tie || Q.phase !== "guess" || !Q.ready) return;
   const t = G.teams[G.turn];
   if(Q.helped){ Q.helped = false; t.helped = (t.helped || 0) - 1; show("hint", false); closeArtistOv(); }
   else if(helpsLeft(G.turn) > 0){
@@ -524,20 +559,21 @@ function setStatus(t){ $("status").textContent = t; }
 function msg(t, cls = ""){ $("msg").textContent = t; $("msg").className = cls; }
 
 async function openTile(id){
-  if(G.used.includes(id)) return;
-  const [c, r] = id.split("-").map(Number);
-  const song = SONGS[c] && SONGS[c][r];
+  const tie = id === "tie";                                   // tiebreaker: ekstra felt uden for pladen
+  if(!tie && G.used.includes(id)) return;
+  const [c, r] = tie ? [-1, -1] : id.split("-").map(Number);
+  const song = tie ? TIE_SONGS[Math.min(tieRound, TIE_SONGS.length - 1)] : SONGS[c] && SONGS[c][r];
   if(!song) return alertMsg("Sangen blev ikke fundet på Spotify – ret den i sange.js");
-  Q = { id, c, r, value:VALUES[r], song, stage:0, phase:"guess", winner:null, points:0, ready:false, steals:{} };
+  Q = { id, c, r, value:tie ? 0 : VALUES[r], song, stage:0, phase:"guess", winner:null, points:0, ready:false, steals:{}, tie, tied:tie ? tiedTop() || [] : null };
   loopToken++; playing = false;
   const unl = $("tlUnl"), fill = $("tlFill");          // nulstil tidslinjen øjeblikkeligt (ingen glidende animation)
   unl.style.transition = fill.style.transition = "none";
   unl.style.width = (STAGES[0] / MAXMS * 100) + "%"; fill.style.width = "0%";
   void unl.offsetWidth; unl.style.transition = fill.style.transition = "";
   show("boardView", false); show("qView"); $("qView").classList.remove("done");
-  Q.start = KATEGORIER[c].omkvaed ? chorusPos(song) : (song.skip || 0) * 1000;   // "Omkvæd først": klippene starter i omkvædet
-  $("qHead").textContent = KATEGORIER[c].navn; $("qVal").textContent = Q.value;
-  $("qTurn").textContent = "";
+  Q.start = !tie && KATEGORIER[c].omkvaed ? chorusPos(song) : (song.skip || 0) * 1000;   // "Omkvæd først": klippene starter i omkvædet
+  $("qHead").textContent = tie ? (tieRound ? `⚡ Tiebreaker ${tieRound + 1} ⚡` : "⚡ Tiebreaker ⚡") : KATEGORIER[c].navn; $("qVal").textContent = tie ? "UAFGJORT" : Q.value;
+  $("qTurn").textContent = tie ? Q.tied.map(teamLabel).join("  vs  ") : "";
   msg(""); show("hint", false); $("answer").innerHTML = ""; $("cover").classList.remove("show"); $("cover").removeAttribute("src");
   show("actGuess"); show("awardBox", false); show("backBtn", false); show("playBtn"); show("timeline");
   $("playBtn").disabled = true; drawStages(); setStatus("Gør klar…");
@@ -588,8 +624,8 @@ function nextClip(){
 function reveal(){
   if(!Q || !Q.ready || Q.phase !== "guess") return;
   Q.phase = "done"; Q.awarded = {}; loopToken++; playing = false; $("qView").classList.add("done");
-  G.used.push(Q.id); save();
-  show("actGuess", false); show("stealBox", false); show("playBtn", false); show("timeline", false); show("awardBox"); show("backBtn");
+  if(!Q.tie) G.used.push(Q.id); save();
+  show("actGuess", false); show("stealBox", false); show("playBtn", false); show("timeline", false); show("awardBox"); show("backBtn", !Q.tie);
   $("stages").innerHTML = ""; setStatus(""); msg("");
   if(Q.song.img){ $("cover").src = Q.song.img; $("cover").classList.add("show"); }
   $("answer").innerHTML = `${esc(Q.song.name)}<small>${esc(Q.song.artists)}</small>`;
@@ -600,12 +636,18 @@ function reveal(){
 }
 function ptsFor(i){ return Q.value * MULT[Q.stage]; }   // stjælere gætter på samme klip som holdet med turen → samme faktor
 function drawAwards(){
+  if(Q.tie){ $("awards").innerHTML = Q.tied.map(i =>
+    `<button class="awardBtn ${G.tieWinner === i ? "on" : ""}" data-award="${i}">${esc(teamLabel(i))}<b>🏆 Vinder</b></button>`).join("")
+    + (!Q.tieDone && tieRound < TIE_SONGS.length - 1 ? `<button class="awardBtn" data-tieagain="1">Stadig uafgjort<b>⚡ Næste sang</b></button>` : ""); return; }
   const ids = [Q.turnTeam, ...Object.keys(Q.steals).map(Number)];
   $("awards").innerHTML = ids.map(i =>
     `<button class="awardBtn ${Q.awarded[i] ? "on" : ""}" data-award="${i}">${esc(teamLabel(i))}<b>+${ptsFor(i)}</b>${i === Q.turnTeam ? "" : "<small>stjæler</small>"}</button>`).join("");
 }
 function toggleAward(i){
   if(!Q || Q.phase !== "done") return;
+  if(Q.tie){                                                  // tiebreaker: vinderen går direkte videre til kåringen
+    if(Q.tieDone) return; Q.tieDone = true; G.tieWinner = i; save(); drawAwards(); confetti();
+    setTimeout(() => { goBoard(); showFinale(); }, 2600); return; }
   const pts = ptsFor(i);
   if(Q.awarded[i]){ G.teams[i].score -= pts; delete Q.awarded[i]; }
   else {
@@ -649,8 +691,8 @@ function stealAnim(i, pts){
   }, 2650);
 }
 let roundEndedAt = 0;
-function back(){ if(performance.now() - roundEndedAt < 800) return; if(Q && Q.phase === "done" && !Q.turnDone){ Q.turnDone = true; G.turn = (G.turn + 1) % G.teams.length; save(); } goBoard();
-  if(G.used.length >= KATEGORIER.length * VALUES.length) setTimeout(showFinale, 700); }
+function back(){ if(performance.now() - roundEndedAt < 800 || (Q && Q.tie)) return; if(Q && Q.phase === "done" && !Q.turnDone){ Q.turnDone = true; G.turn = (G.turn + 1) % G.teams.length; save(); } goBoard();
+  if(G.used.length >= KATEGORIER.length * VALUES.length) setTimeout(endGame, 700); }
 
 // ---------- Fejring ----------
 function confetti(){
@@ -683,7 +725,7 @@ async function playChorus(song){
   const tok = ++chorusToken;
   await ensurePaused(false);
   if(tok !== chorusToken) return;
-  const pos = chorusPos(song);
+  const pos = song.after != null ? song.after * 1000 : chorusPos(song);
   await player.setVolume(0); await player.seek(pos); await player.resume();
   for(let v = 1; v <= 10; v++){ if(tok !== chorusToken) return; await player.setVolume(v * 0.085); await sleep(80); }
 }
@@ -716,6 +758,8 @@ async function start(){
       }
     }
     if(typeof FINALE_SANG === "string") FINALE_SONG = await resolveSong(FINALE_SANG).catch(() => null);
+    if(typeof TIEBREAK_SANG !== "undefined"){ TIE_SONGS = [];
+      for(const t of [].concat(TIEBREAK_SANG)){ const s2 = await resolveSong(t).catch(() => null); if(s2) TIE_SONGS.push(s2); } }
     $("warnList").innerHTML = warn.map(esc).join("<br>");
   } catch(e){ $("loadTxt").textContent = "Fejl: " + e.message; return; }
   show("loading", false);
@@ -739,14 +783,14 @@ $("addTeam").onclick = () => { if(teamDraft.length < 6){ teamDraft.push(""); dra
 $("startBtn").onclick = async () => {
   await player.activateElement();
   const names = [...document.querySelectorAll("#teamInputs input")].map((el, i) => el.value.trim() || "Hold " + (i + 1));
-  G.teams = names.map(name => ({ name, score:0, stolen:0, helped:0 })); G.turn = 0; save();
+  G.teams = names.map(name => ({ name, score:0, stolen:0, helped:0 })); G.turn = 0; delete G.tieWinner; save();
   show("teamsCard", false); goBoard();
 };
 $("board").onclick = async e => { const b = e.target.closest("[data-tile]"); if(b && !b.disabled){ await player.activateElement(); openTile(b.dataset.tile); } };
 $("scores").onclick = e => { const b = e.target.closest("[data-adj]"); if(!b) return; const [i, d] = b.dataset.adj.split(":").map(Number); G.teams[i].score += d; save(); drawScores(); };
 $("playBtn").onclick = playFull;
 $("nextBtn").onclick = nextClip;
-$("awards").onclick = e => { const b = e.target.closest("[data-award]"); if(b) toggleAward(+b.dataset.award); };
+$("awards").onclick = e => { if(e.target.closest("[data-tieagain]")){ if(Q && Q.tie && !Q.tieDone){ tieRound++; openTile("tie"); } return; } const b = e.target.closest("[data-award]"); if(b) toggleAward(+b.dataset.award); };
 $("revealBtn").onclick = reveal;
 $("stealBox").onclick = e => { const b = e.target.closest("[data-steal]"); if(b) toggleSteal(+b.dataset.steal); else if(e.target.closest("[data-help]")) toggleHelp(); };
 $("backBtn").onclick = back;
@@ -854,7 +898,7 @@ async function showFinale(){
   stopAll(); closeArtistOv();
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const alive = () => tok === finToken && finaleOn;
-  const R = G.teams.map((t, i) => ({ i, name:teamLabel(i), score:t.score })).sort((a, b) => b.score - a.score);
+  const R = G.teams.map((t, i) => ({ i, name:teamLabel(i), score:t.score })).sort((a, b) => b.score - a.score || (b.i === G.tieWinner) - (a.i === G.tieWinner));
   const top = R.slice(0, 3), rest = R.slice(3), last = R.length - 1;
   const mood = place => place === 0 ? "happy" : place === last ? "sad" : place === 1 ? "glad" : "meh";
   const figs = (t, m) => [0, 1, 2].map(n => figSVG(TEAM_COLS[t.i % TEAM_COLS.length], m, n * .13)).join("");
@@ -901,13 +945,75 @@ async function showFinale(){
   confetti(); await wait(1500); finFx.emit = [];
   show("finClose");
 }
+// ---------- Uafgjort i toppen → episk tiebreaker ----------
+let TIE_SONGS = [], tieOn = false, tieTok = 0;
+function tiedTop(){ const max = Math.max(...G.teams.map(t => t.score)); const ids = G.teams.map((t, i) => i).filter(i => G.teams[i].score === max); return ids.length > 1 ? ids : null; }
+function endGame(){ const tied = tiedTop(); if(tied && TIE_SONGS.length && !tied.includes(G.tieWinner)) showTie(tied); else showFinale(); }
+function thunder(vol = .8){
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume();
+    const ac = AC, t = ac.currentTime + .02, len = 2.8, buf = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = buf.getChannelData(0);
+    let last = 0; for(let i = 0; i < d.length; i++){ last = (last + .04 * (Math.random() * 2 - 1)) / 1.04; d[i] = last * 6; }
+    const src = ac.createBufferSource(); src.buffer = buf;
+    const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.setValueAtTime(1800, t); lp.frequency.exponentialRampToValueAtTime(140, t + 1.6);
+    const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(vol * .35, t + .4);
+    g.gain.linearRampToValueAtTime(vol * .5, t + .7); g.gain.exponentialRampToValueAtTime(.001, t + len);
+    src.connect(lp).connect(g).connect(ac.destination); src.start(t);
+  } catch(e){}
+}
+function bolt(flash = .5){
+  const W = innerWidth, H = innerHeight; let x = W * (.04 + Math.random() * .92), y = -10;
+  const main = [[x, y]], endY = H * (.5 + Math.random() * .45), branches = [];
+  while(y < endY){ y += 18 + Math.random() * 38; x += (Math.random() - .5) * 90; main.push([x, y]);
+    if(Math.random() < .18){ let bx = x, by = y; const br = [[bx, by]], dir = Math.random() < .5 ? -1 : 1;
+      for(let k = 0; k < 5; k++){ by += 15 + Math.random() * 25; bx += dir * (10 + Math.random() * 35); br.push([bx, by]); } branches.push(br); } }
+  const pl = (pts, w, o) => `<polyline points="${pts.map(p => p.map(Math.round).join(",")).join(" ")}" fill="none" stroke="#f2f6ff" stroke-width="${w}" stroke-linejoin="bevel" opacity="${o}"/>`;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "bolt"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = pl(main, 4, 1) + branches.map(b => pl(b, 2, .8)).join("");
+  $("tie").appendChild(svg);
+  svg.animate([{ opacity:1 }, { opacity:.15, offset:.25 }, { opacity:1, offset:.45 }, { opacity:0 }], { duration:480, easing:"linear" }).onfinish = () => svg.remove();
+  document.querySelector("#tie .tFlash").animate([{ opacity:flash }, { opacity:0 }], { duration:350, easing:"ease-out" });
+}
+async function showTie(tied){
+  if(tieOn || finaleOn) return; tieOn = true; const tok = ++tieTok;
+  stopAll(); closeArtistOv();
+  const wait = ms => new Promise(r => setTimeout(r, ms)), alive = () => tok === tieTok && tieOn;
+  const tie = $("tie"), n = tied.length;
+  tie.classList.remove("boom"); $("tieBig").classList.remove("slam"); show("tieGo", false);
+  const tt = $("tieTeams"); tt.classList.remove("in", "fight");
+  tt.innerHTML = tied.map((i, k) => {
+    const col = TEAM_COLS[i % TEAM_COLS.length], side = n === 1 ? 0 : k / (n - 1) * 2 - 1;   // venstre … højre
+    const figs = [0, 1, 2].map(m => figSVG(col, "glad", m * .13)).join("");
+    return (k ? '<div class="vs">VS</div>' : "") + `<div class="tTeam" style="--c:${col}; --tx:${Math.round(side * 70)}vw; --ty:${side === 0 ? 60 : 0}vh">
+      <div class="figs">${figs}</div><div class="tName">${esc(teamLabel(i))}</div><div class="tScore">${G.teams[i].score.toLocaleString("da-DK")} point</div></div>`; }).join("");
+  const sub = t => { const el = $("tieSub"); el.classList.remove("pop"); void el.offsetWidth; el.textContent = t; el.classList.add("pop"); };
+  $("tieSub").textContent = "";
+  show("tie");
+  // lyn i baggrunden, så længe skærmen er fremme
+  (async () => { await wait(2600); while(alive()){ bolt(.25 + Math.random() * .3); if(Math.random() < .5) thunder(.35); await wait(900 + Math.random() * 1900); } })();
+  await wait(600); if(!alive()) return;
+  sub("Pointene er talt sammen…"); await drumRoll(2600); if(!alive()) return;
+  // BANG
+  thunder(1); bolt(.9); setTimeout(() => alive() && bolt(.6), 140); setTimeout(() => alive() && bolt(.5), 320);
+  tie.classList.add("boom"); $("tieBig").classList.add("slam"); sub("Der er dødt løb på førstepladsen");
+  await wait(1100); if(!alive()) return;
+  tt.classList.add("in"); await wait(750); if(!alive()) return;
+  tt.classList.add("fight"); bolt(.4); thunder(.6); await wait(1600); if(!alive()) return;
+  show("tieGo");
+}
+function closeTie(){ tieOn = false; tieTok++; show("tie", false); document.querySelectorAll("#tie svg.bolt").forEach(el => el.remove()); }
+function startTiebreak(){ closeTie(); tieRound = 0; openTile("tie"); }
+let tieRound = 0;
+$("tieBtn").onclick = startTiebreak;
+
 function closeFinale(){ finaleOn = false; finToken++; finFx.on = false; show("finale", false); fadeMusic(0, 800).then(() => { try { player.pause(); player.setVolume(.85); } catch(e){} }); }
 $("finClose").onclick = closeFinale;
 $("artistOv").onclick = closeArtistOv;
 document.addEventListener("keydown", e => {
   if(!$("artistOv").classList.contains("hidden")){ e.preventDefault(); closeArtistOv(); return; }
   if(finaleOn){ if(e.key === "Escape") closeFinale(); return; }
-  if((e.key === "f" || e.key === "F") && e.target.tagName !== "INPUT" && !$("boardView").classList.contains("hidden")){ showFinale(); return; }
+  if(tieOn){ if(e.key === "Escape") closeTie(); else if((e.key === "Enter" || e.key === " ") && !$("tieGo").classList.contains("hidden")){ e.preventDefault(); startTiebreak(); } return; }
+  if((e.key === "f" || e.key === "F") && e.target.tagName !== "INPUT" && !$("boardView").classList.contains("hidden")){ endGame(); return; }
   if(e.target.tagName === "INPUT") return;
   if(!Q || $("qView").classList.contains("hidden")) return;
   if(e.key === " "){ e.preventDefault(); if(Q.phase === "guess") playFull(); }

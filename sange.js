@@ -15,8 +15,8 @@ const KATEGORIER = [
     "Beauty And A Beat - Justin Bieber @ 0:28",
     "Shallow - Lady Gaga @ 1:59",
     "Redbone - Childish Gambino",
-    "Nights - Frank Ocean @ 1:53",
     "Mest Ondt - Burhan G",
+    "Ung Spiller - KESI @ 1:19",
   ]},
   { navn: "2000'erne", sange: [
     "Oops!...I Did It Again - Britney Spears",

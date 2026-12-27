@@ -7,7 +7,7 @@ const KATEGORIER = [
     "Shen Mao - Kundo",
     "Ham Med Guitaren - Christopher",
     "FEVER DREAM - Alex Warren @ 0:35",
-    "Great Expectation - SIENNA SPIRO",
+    "Great Expectation - SIENNA SPIRO > 1",
     "Secondhand - Don Toliver",
   ]},
   { navn: "2010'erne", sange: [

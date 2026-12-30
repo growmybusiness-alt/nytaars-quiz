@@ -727,12 +727,14 @@ function stealAnim(i, pts){
   }, 2650);
 }
 let roundEndedAt = 0;
-function back(){ if(performance.now() - roundEndedAt < 800 || (Q && Q.tie)) return; if(Q && Q.phase === "done" && !Q.turnDone){ Q.turnDone = true; G.turn = (G.turn + 1) % G.teams.length; save(); } goBoard();
+function back(){ if(performance.now() - roundEndedAt < 800 || (Q && Q.tie)) return; confettiFade(); if(Q && Q.phase === "done" && !Q.turnDone){ Q.turnDone = true; G.turn = (G.turn + 1) % G.teams.length; save(); } goBoard();
   if(G.used.length >= KATEGORIER.length * VALUES.length) setTimeout(endGame, 700); }
 
 // ---------- Fejring ----------
 // Konfetti: to kanoner fra de nederste hjørner. Stykkerne bremses af luften, flagrer og vender sig (3D-flip) og falder i hver sit tempo.
 let confRun = null;
+// Tilbage til pladen: konfettien toner hurtigt ud i stedet for at falde færdig
+function confettiFade(ms = 700){ if(confRun && !confRun.fadeAt){ confRun.fadeAt = performance.now(); confRun.fadeMs = ms; } }
 function confetti(){
   const cv = $("confetti"), cx = cv.getContext("2d");
   cv.width = innerWidth; cv.height = innerHeight;
@@ -757,7 +759,9 @@ function confetti(){
     if(confRun !== mine) return;
     const t = now - t0, k = Math.min(3, (now - last) / 16.67); last = now;
     cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height);
-    cx.globalAlpha = t < DUR - 1200 ? 1 : Math.max(0, (DUR - t) / 1200);
+    let al = t < DUR - 1200 ? 1 : Math.max(0, (DUR - t) / 1200);
+    if(mine.fadeAt){ const f = 1 - (now - mine.fadeAt) / mine.fadeMs; if(f <= 0){ cx.clearRect(0, 0, cv.width, cv.height); confRun = null; return; } al = Math.min(al, f); }
+    cx.globalAlpha = al;
     let alive = 0;
     for(const p of ps){
       if(p.delay > 0){ p.delay -= k; alive++; continue; }

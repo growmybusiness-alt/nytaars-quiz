@@ -731,34 +731,49 @@ function back(){ if(performance.now() - roundEndedAt < 800 || (Q && Q.tie)) retu
   if(G.used.length >= KATEGORIER.length * VALUES.length) setTimeout(endGame, 700); }
 
 // ---------- Fejring ----------
+// Konfetti: to kanoner fra de nederste hjørner. Stykkerne bremses af luften, flagrer og vender sig (3D-flip) og falder i hver sit tempo.
+let confRun = null;
 function confetti(){
   const cv = $("confetti"), cx = cv.getContext("2d");
   cv.width = innerWidth; cv.height = innerHeight;
-  const cols = ["#ffcf40","#3ecf74","#ff5a5f","#4ea8ff","#ffffff","#b36bff","#ffd166"];
-  const DUR = 8500;
-  // burst: "mid" = eksplosion i midten, "L"/"R" = konfettikanoner fra de nederste hjørner, ellers regn fra toppen
-  const mk = burst => {
-    const base = { r: Math.random()*9+6, a: Math.random()*6, va: (Math.random()-.5)*.14, sw: Math.random()*Math.PI*2, c: cols[Math.floor(Math.random()*cols.length)] };
-    if(burst === "mid") return { ...base, x: innerWidth/2 + (Math.random()-.5)*260, y: innerHeight*.5, vx: (Math.random()-.5)*14, vy: -Math.random()*11-4 };
-    if(burst === "L" || burst === "R"){ const d = burst === "L" ? 1 : -1;
-      const ang = (35 + Math.random() * 53) * Math.PI / 180, sp = (7.5 + Math.pow(Math.random(), .8) * 9.5) * Math.sqrt(Math.max(.6, innerHeight / 900));
-      return { ...base, x: burst === "L" ? -10 : innerWidth + 10, y: innerHeight + 10, vx: d * Math.cos(ang) * sp * (innerWidth / 650), vy: -Math.sin(ang) * sp,
-        delay: Math.random() * 14 }; }
-    return { ...base, x: Math.random()*innerWidth, y: -20 - Math.random()*innerHeight*1.2, vx: (Math.random()-.5)*1.5, vy: Math.random()*1.5+1 };
+  const W = innerWidth, H = innerHeight;
+  const cols = ["#ffd25e","#ffcf40","#f5b82e","#ffffff","#3ecf74","#ff5a5f","#4ea8ff","#b36bff","#ff7ab6"];
+  const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); return `rgb(${(n >> 16) * k | 0},${(n >> 8 & 255) * k | 0},${(n & 255) * k | 0})`; };
+  const DUR = 10000, rnd = (a, b) => a + Math.random() * (b - a);
+  const mk = side => {
+    const ang = rnd(25, 88) * Math.PI / 180, sp = rnd(22, 66);
+    const drag = rnd(.94, .965), vt = rnd(1.4, 3.2), c = cols[Math.floor(Math.random() * cols.length)], sq = Math.random() < .2;
+    return { x: side > 0 ? -10 : W + 10, y: H + 10, vx: side * Math.cos(ang) * sp * (W / 1400), vy: -Math.sin(ang) * sp * (H / 870),
+      drag, g: vt * (1 - drag), delay: rnd(0, 16),
+      w: sq ? rnd(6, 9) : rnd(8, 14), h: sq ? rnd(6, 9) : rnd(4, 6.5),
+      a: rnd(0, 6.3), va: rnd(-.12, .12), flip: rnd(0, 6.3), vf: rnd(.06, .2), ph: rnd(0, 6.3), vph: rnd(.03, .08), amp: rnd(.4, 1.8),
+      c, dark: shade(c, .55) };
   };
-  const ps = [...Array.from({length:900}, () => mk("L")), ...Array.from({length:900}, () => mk("R"))];   // to store affyringer fra hjørnerne
-  const t0 = performance.now();
+  // ny affyring, mens den forrige stadig falder: de gamle stykker falder videre sammen med de nye
+  const ps = [...(confRun ? confRun.filter(p => p.y < H + 30) : []), ...Array.from({ length:700 }, () => mk(1)), ...Array.from({ length:700 }, () => mk(-1))];
+  confRun = ps; const mine = ps;
+  const t0 = performance.now(); let last = t0;
   const frame = now => {
-    const t = now - t0; cx.clearRect(0, 0, cv.width, cv.height);
-    const alpha = t < DUR - 1500 ? 1 : Math.max(0, (DUR - t) / 1500);
+    if(confRun !== mine) return;
+    const t = now - t0, k = Math.min(3, (now - last) / 16.67); last = now;
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height);
+    cx.globalAlpha = t < DUR - 1200 ? 1 : Math.max(0, (DUR - t) / 1200);
+    let alive = 0;
     for(const p of ps){
-      if(p.delay > 0){ p.delay--; continue; }
-      p.vy = Math.min(p.vy + .08, 2.6); p.vx *= .985; p.sw += .05;
-      p.x += p.vx + Math.sin(p.sw) * .8; p.y += p.vy; p.a += p.va;
-      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.scale(1, Math.abs(Math.cos(p.sw)) + .2);
-      cx.globalAlpha = alpha; cx.fillStyle = p.c; cx.fillRect(-p.r/2, -p.r/4, p.r, p.r/2); cx.restore();
+      if(p.delay > 0){ p.delay -= k; alive++; continue; }
+      const dk = Math.pow(p.drag, k);
+      p.vx *= dk; p.vy = p.vy * dk + p.g * k;
+      p.ph += p.vph * k; p.flip += p.vf * k; p.a += p.va * k;
+      p.x += (p.vx + Math.sin(p.ph) * p.amp) * k; p.y += p.vy * k;
+      if(p.y > H + 30) continue;
+      alive++;
+      const sy = Math.cos(p.flip), c = Math.cos(p.a), s2 = Math.sin(p.a);
+      cx.setTransform(c, s2, -s2 * sy, c * sy, p.x, p.y);
+      cx.fillStyle = sy >= 0 ? p.c : p.dark;
+      cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
     }
-    if(t < DUR) requestAnimationFrame(frame); else cx.clearRect(0, 0, cv.width, cv.height);
+    cx.setTransform(1, 0, 0, 1, 0, 0);
+    if(t < DUR && alive) requestAnimationFrame(frame); else { cx.clearRect(0, 0, cv.width, cv.height); confRun = null; }
   };
   requestAnimationFrame(frame);
 }
